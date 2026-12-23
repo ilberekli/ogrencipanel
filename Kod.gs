@@ -149,7 +149,7 @@ var EYLEMLER_ = {
 function giris_(v) {
   var ad = kullaniciAdiSadelestir_(v.kullaniciAdi);
   var onbellek = CacheService.getScriptCache();
-  var anahtar = 'giris_' + Utilities.base64EncodeWebSafe(ad.slice(0, 60), Utilities.Charset.UTF_8);
+  var anahtar = girisAnahtari_(ad);
   var hatali = Number(onbellek.get(anahtar) || 0);
   if (hatali >= EN_FAZLA_HATALI) throw hata_('Çok fazla hatalı deneme yapıldı. 15 dakika sonra tekrar deneyin.');
   var k = tablo_('Kullanicilar').filter(function (x) { return x.kullaniciAdi === ad; })[0];
@@ -160,6 +160,10 @@ function giris_(v) {
   }
   onbellek.remove(anahtar);
   return { token: tokenUret_(k), ben: kimlik_(k) };
+}
+
+function girisAnahtari_(ad) {
+  return 'giris_' + Utilities.base64EncodeWebSafe(ad.slice(0, 60), Utilities.Charset.UTF_8);
 }
 
 function sifreDegistir_(v, ben) {
@@ -295,6 +299,7 @@ function ogretmenOzeti_() {
       return {
         id: k.id, kullaniciAdi: k.kullaniciAdi, grup: k.grup, aktif: k.aktif === '1',
         ad: p.adSoyad || k.etiket, sinif: p.sinif || '', okul: p.okul || '', profilVar: !!p.adSoyad,
+        hedef: p.hedef || '', baslangicTarihi: p.baslangicTarihi || '',
         hafta: hafta[k.id] || { toplam: 0, biten: 0 }
       };
     }),
@@ -322,25 +327,41 @@ function ogrenciDetayi_(v) {
 }
 
 function ogrenciEkle_(v) {
-  var ad = kullaniciAdiSadelestir_(v.kullaniciAdi);
-  if (!/^[a-z0-9._-]{3,30}$/.test(ad)) throw hata_('Kullanıcı adı 3-30 karakter olmalı; yalnızca küçük harf (Türkçe harfsiz), rakam, nokta ve tire içerebilir.');
-  if (tablo_('Kullanicilar').some(function (k) { return k.kullaniciAdi === ad; })) throw hata_('Bu kullanıcı adı zaten kullanılıyor.');
+  var ad = yeniKullaniciAdi_(v.kullaniciAdi, '');
   var sifre = geciciSifre_();
   var k = kullaniciOlustur_(ad, sifre, 'ogrenci', grup_(v.grup), metin_(v.etiket, 80, 'Öğrenci adı'));
   return { id: k.id, kullaniciAdi: ad, sifre: sifre };
 }
 
-function ogrenciGuncelle_(v) {
-  guncelle_('Kullanicilar', ogrenci_(v.id), {
-    grup: grup_(v.grup), etiket: metin_(v.etiket, 80, 'Öğrenci adı'), aktif: v.aktif === '1' ? '1' : '0'
-  });
+function yeniKullaniciAdi_(d, kendiId) {
+  var ad = kullaniciAdiSadelestir_(d);
+  if (!/^[a-z0-9._-]{3,30}$/.test(ad)) throw hata_('Kullanıcı adı 3-30 karakter olmalı; yalnızca küçük harf (Türkçe harfsiz), rakam, nokta ve tire içerebilir.');
+  if (tablo_('Kullanicilar').some(function (k) { return k.kullaniciAdi === ad && k.id !== kendiId; })) throw hata_('Bu kullanıcı adı zaten kullanılıyor.');
+  return ad;
 }
 
+function ogrenciGuncelle_(v) {
+  var k = ogrenci_(v.id);
+  var yeni = {
+    kullaniciAdi: yeniKullaniciAdi_(v.kullaniciAdi, k.id), grup: grup_(v.grup),
+    etiket: metin_(v.adSoyad, 80, 'İsim soyisim'), aktif: v.aktif === '1' ? '1' : '0'
+  };
+  // Öğrenci bilgilerini henüz girmediyse ve öğretmen de boş bıraktıysa, ilk girişte öğrenciye sorulmaya devam eder.
+  var doldu = ['okul', 'sinif', 'hedef', 'baslangicTarihi'].some(function (a) { return String(v[a] || '').trim(); });
+  if (doldu || profil_(k.id)) profilYaz_(k.id, v);
+  guncelle_('Kullanicilar', k, yeni);
+}
+
+/** Öğretmen şifreyi kendisi yazabilir; boş bırakırsa rastgele oluşturulur. İki durumda da öğrenci ilk girişte değiştirir. */
 function ogrenciSifreSifirla_(v) {
   var k = ogrenci_(v.id);
-  var sifre = geciciSifre_();
+  var sifre = String(v.sifre || '').trim();
+  if (sifre && (sifre.length < 8 || sifre.length > 100)) throw hata_('Şifre en az 8 karakter olmalı.');
+  sifre = sifre || geciciSifre_();
   sifreYaz_(k, sifre, true);
-  return { kullaniciAdi: k.kullaniciAdi, sifre: sifre };
+  // Şifresini unutan öğrenci çoğunlukla hatalı denemelerden kilitlenmiştir; kilidi de kaldır.
+  CacheService.getScriptCache().remove(girisAnahtari_(k.kullaniciAdi));
+  return { id: k.id, kullaniciAdi: k.kullaniciAdi, sifre: sifre };
 }
 
 function notEkle_(v) {

@@ -124,14 +124,39 @@ window.TEST = (function () {
   dogru('Özet şifre bilgisi içermez', !/sifreOzet|tuz/.test(JSON.stringify(oz)));
 
   // Hesap
-  olur('Pasife alınır', i(O, 'ogrenciGuncelle', { id: b.id, etiket: 'Zeynep Test', grup: 'ozel', aktif: '0' }));
+  function zey(ek) { return Object.assign({ id: b.id, kullaniciAdi: 'zeynep', adSoyad: 'Zeynep Test', grup: 'ozel', aktif: '1', okul: 'Test Lisesi', sinif: 'Mezun', hedef: 'Tıp', baslangicTarihi: '2026-10-01' }, ek); }
+  olur('Pasife alınır', i(O, 'ogrenciGuncelle', zey({ aktif: '0' })));
   olmaz('Pasif öğrencinin oturumu kapanır', i(B, 'ogrenciPanel'), 'OTURUM');
   olmaz('Pasif öğrenci giremez', i('', 'giris', { kullaniciAdi: 'zeynep', sifre: 'test-zeynep-123' }));
-  olur('Aktif edilir', i(O, 'ogrenciGuncelle', { id: b.id, etiket: 'Zeynep Test', grup: 'ozel', aktif: '1' }));
+  olur('Aktif edilir', i(O, 'ogrenciGuncelle', zey()));
   for (var n = 0; n < 5; n++) i('', 'giris', { kullaniciAdi: 'zeynep', sifre: 'yanlis' });
   olmaz('5 hatadan sonra kilit', i('', 'giris', { kullaniciAdi: 'zeynep', sifre: 'test-zeynep-123' }));
   SAHTE.onbellek = {};
   olur('Kilit açılınca girer', i('', 'giris', { kullaniciAdi: 'zeynep', sifre: 'test-zeynep-123' }));
+
+  // Öğrenci yönetimi
+  function kisi(id) { return i(O, 'ogretmenOzet').veri.ogrenciler.filter(function (x) { return x.id === id; })[0]; }
+  olur('Bilgiler değişir', i(O, 'ogrenciGuncelle', zey({ adSoyad: 'Zeynep Yeni', kullaniciAdi: 'zeynep.yeni', grup: 'teknobil', okul: 'Yeni Okul', sinif: '12c', hedef: 'Hukuk' })));
+  var kz = kisi(b.id);
+  dogru('Bütün alanlar güncellendi', kz.ad === 'Zeynep Yeni' && kz.kullaniciAdi === 'zeynep.yeni' && kz.grup === 'teknobil' && kz.okul === 'Yeni Okul' && kz.sinif === '12/C' && kz.hedef === 'Hukuk' && kz.baslangicTarihi === '2026-10-01');
+  olmaz('Başkasının kullanıcı adı verilemez', i(O, 'ogrenciGuncelle', zey({ kullaniciAdi: 'ali.test' })));
+  olmaz('Öğretmenin kullanıcı adı verilemez', i(O, 'ogrenciGuncelle', zey({ kullaniciAdi: 'ogretmen' })));
+  olmaz('Girilmiş bilgi boşaltılamaz', i(O, 'ogrenciGuncelle', zey({ okul: '' })));
+  dogru('Hatalı kayıt hiçbir şeyi değiştirmez', kisi(b.id).kullaniciAdi === 'zeynep.yeni');
+  for (n = 0; n < 6; n++) i('', 'giris', { kullaniciAdi: 'zeynep.yeni', sifre: 'yanlis' });
+  var eski = i('', 'giris', { kullaniciAdi: 'ali.test', sifre: 'test-ali-12345' }).veri.token;
+  olmaz('Kısa şifre verilemez', i(O, 'ogrenciSifreSifirla', { id: b.id, sifre: 'kisa' }));
+  var ys = olur('Öğretmen şifreyi kendisi yazar', i(O, 'ogrenciSifreSifirla', { id: b.id, sifre: 'yeni-sifre-77' }));
+  dogru('Yazılan şifre kullanılır', ys.sifre === 'yeni-sifre-77' && ys.kullaniciAdi === 'zeynep.yeni');
+  olmaz('Eski şifre geçmez', i('', 'giris', { kullaniciAdi: 'zeynep.yeni', sifre: 'test-zeynep-123' }));
+  var yg = olur('Yenilenince kilit de kalkar', i('', 'giris', { kullaniciAdi: 'zeynep.yeni', sifre: 'yeni-sifre-77' }));
+  dogru('Öğrenci şifresini değiştirmek zorunda', yg.ben.sifreDegismeli === true);
+  dogru('Boş bırakınca rastgele şifre', olur('Rastgele', i(O, 'ogrenciSifreSifirla', { id: b.id, sifre: '' })).sifre.length === 10);
+  olmaz('Öğretmen hesabı buradan sıfırlanamaz', i(O, 'ogrenciSifreSifirla', { id: SAHTE.defter.y.Kullanicilar.s[1][0] }));
+  dogru('Diğer öğrencinin oturumu etkilenmez', i(eski, 'oturum').ok);
+  var c = olur('Öğrenci C', i(O, 'ogrenciEkle', { kullaniciAdi: 'cem', etiket: 'Cem', grup: 'ozel' }));
+  olur('Bilgisi olmayan öğrencinin adı değişir', i(O, 'ogrenciGuncelle', { id: c.id, kullaniciAdi: 'cem', adSoyad: 'Cem Test', grup: 'ozel', aktif: '1', okul: '', sinif: '', hedef: '', baslangicTarihi: '' }));
+  dogru('Bilgileri yine öğrenciye sorulur', kisi(c.id).ad === 'Cem Test' && !kisi(c.id).profilVar);
 
   return { gecen: gecen, kalan: kalan };
 })();
