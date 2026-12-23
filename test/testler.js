@@ -1,0 +1,136 @@
+/* Sunucu kurallarının testleri. Sonuç window.TEST içindedir. */
+window.TEST = (function () {
+  var gecen = 0, kalan = [];
+  function dogru(ad, k) { if (k) gecen++; else kalan.push(ad); }
+  function i(token, eylem, veri) { return JSON.parse(JSON.stringify(api({ token: token, eylem: eylem, veri: veri || {} }))); }
+  function olur(ad, y) { dogru(ad + (y.ok ? '' : ' -> ' + y.hata), y.ok); return y.veri; }
+  function olmaz(ad, y, kod) { dogru(ad, !y.ok && y.kod !== 'SUNUCU' && (!kod || y.kod === kod)); }
+
+  // Özet algoritmasının taklidi doğru mu? (RFC 4231, 2. örnek)
+  dogru('HMAC taklidi', SAHTE.hmac('what do ya want for nothing?', 'Jefe').slice(0, 4).join() === '91,220,193,70');
+
+  SAHTE.sahip = false;
+  var engellendi = false;
+  try { kurulum(); } catch (e) { engellendi = true; }
+  dogru('Ziyaretçi kurulum çalıştıramaz', engellendi && !SAHTE.ozellik.TABLO_ID);
+  SAHTE.sahip = true;
+  kurulum();
+  var ilk = SAHTE.gunluk.join(' ').match(/Geçici şifre: (\S+)/)[1];
+  kurulum();
+  dogru('İkinci kurulum yeni öğretmen açmaz', SAHTE.defter.y.Kullanicilar.s.length === 2);
+  SAHTE.sahip = false;
+  engellendi = false;
+  try { ogretmenSifresiSifirla(); } catch (e) { engellendi = true; }
+  dogru('Ziyaretçi öğretmen şifresini sıfırlayamaz', engellendi);
+
+  function girisYap(ad, sifre, yeni) {
+    var g = olur(ad + ' giriş', i('', 'giris', { kullaniciAdi: ad, sifre: sifre }));
+    olmaz(ad + ' şifre değiştirmeden ilerleyemez', i(g.token, ad === 'ogretmen' ? 'ogretmenOzet' : 'ogrenciPanel'), 'SIFRE');
+    var s = olur(ad + ' şifre değiştirir', i(g.token, 'sifreDegistir', { eski: sifre, yeni: yeni, tekrar: yeni }));
+    olmaz(ad + ' eski oturum kapanır', i(g.token, 'oturum'), 'OTURUM');
+    return s.token;
+  }
+  var O = girisYap('ogretmen', ilk, 'test-ogretmen-1');
+  var a = olur('Öğrenci A eklenir', i(O, 'ogrenciEkle', { kullaniciAdi: 'Ali.Test', etiket: 'Ali Test', grup: 'teknobil' }));
+  var b = olur('Öğrenci B eklenir', i(O, 'ogrenciEkle', { kullaniciAdi: 'zeynep', etiket: 'Zeynep Test', grup: 'ozel' }));
+  olmaz('Aynı kullanıcı adı eklenemez', i(O, 'ogrenciEkle', { kullaniciAdi: 'ALI.TEST', etiket: 'X', grup: 'ozel' }));
+  var A = girisYap('ali.test', a.sifre, 'test-ali-12345');
+  var B = girisYap('zeynep', b.sifre, 'test-zeynep-123');
+  dogru('Profil eksik görünür', i(A, 'oturum').veri.profilEksik === true);
+  olur('Profil kaydı', i(A, 'profilKaydet', { adSoyad: '=IMPORTXML("x")', baslangicTarihi: '2026-09-14', okul: 'Teknobil', sinif: '8a', hedef: '<img src=x onerror=alert(1)>' }));
+  olur('Profil kaydı B', i(B, 'profilKaydet', { adSoyad: 'Zeynep Test', baslangicTarihi: '2026-10-01', okul: 'Test Lisesi', sinif: 'Mezun', hedef: 'Tıp' }));
+  var pa = i(A, 'ogrenciPanel').veri.profil;
+  dogru('Formül metin olarak döner', pa.adSoyad === '=IMPORTXML("x")');
+  dogru('Sınıf tek biçime gelir', pa.sinif === '8/A' && sinif_('8. sınıf') === '8' && sinif_('10 - b') === '10/B' && sinif_('Mezun') === 'Mezun');
+  olur('Profil güncellenir', i(A, 'profilKaydet', { adSoyad: 'Ali Test', baslangicTarihi: '2026-09-14', okul: 'Teknobil', sinif: '8/A', hedef: 'Fen lisesi' }));
+
+  // Yetki: öğrenci hiçbir öğretmen işlemini yapamaz, oturumsuz kişi hiçbir şey yapamaz.
+  Object.keys(EYLEMLER_).forEach(function (e) {
+    var rol = EYLEMLER_[e].rol;
+    if (rol === 'ogretmen') olmaz('Öğrenci yapamaz: ' + e, i(A, e, { id: a.id, ogrenciId: a.id }), 'YETKI');
+    if (rol === 'ogrenci') olmaz('Öğretmen öğrenci adına yapamaz: ' + e, i(O, e), 'YETKI');
+    if (rol !== 'herkes') olmaz('Oturumsuz yapılamaz: ' + e, i('', e), 'OTURUM');
+  });
+  olmaz('Bozuk imza', i(O.slice(0, -3) + 'AAA', 'ogretmenOzet'), 'OTURUM');
+  olmaz('Öğrenci kimliğini değiştirme', i(A.replace(a.id, b.id), 'ogrenciPanel'), 'OTURUM');
+  olmaz('constructor işlem değildir', i(O, 'constructor'));
+
+  // Görüşme notu
+  olur('Not eklenir', i(O, 'notEkle', { ogrenciId: a.id, tarih: '2026-12-01', metin: 'GIZLI-NOT-123' }));
+  dogru('Öğretmen notu görür', i(O, 'ogrenciDetay', { id: a.id }).veri.notlar[0].metin === 'GIZLI-NOT-123');
+  ['ogrenciPanel', 'oturum'].forEach(function (e) {
+    var t = JSON.stringify(i(A, e, { id: a.id, ogrenciId: a.id, notlar: true }));
+    dogru('Not öğrenciye gitmez: ' + e, t.indexOf('GIZLI') < 0 && t.indexOf('notlar') < 0);
+  });
+
+  // Hedef ve ilerleme
+  var bugun = bugun_(), dun = gunEkle_(bugun, -1);
+  function hedef(ek) {
+    olur('Hedef eklenir', i(O, 'hedefEkle', Object.assign({ ogrenciId: a.id, tur: 'soru', baslik: 'Üslü sayılar', miktar: '100', baslangic: gunEkle_(bugun, -5), bitis: gunEkle_(bugun, 5) }, ek)));
+    var l = SAHTE.defter.y.Hedefler.s; return l[l.length - 1][0];
+  }
+  function durum(id) { return i(A, 'ogrenciPanel').veri.hedefler.filter(function (h) { return h.id === id; })[0]; }
+  var h1 = hedef();
+  olur('İlerleme girilir', i(A, 'ilerlemeEkle', { hedefId: h1, tarih: dun, miktar: '40' }));
+  dogru('Ara toplam', durum(h1).toplam === 40 && durum(h1).durum === 'devam');
+  olur('İlerleme 2', i(A, 'ilerlemeEkle', { hedefId: h1, tarih: bugun, miktar: '60', aciklama: 'Bitti' }));
+  dogru('Hedef kendiliğinden tamamlanır', durum(h1).durum === 'tamamlandi');
+  olmaz('Gelecek güne giriş yok', i(A, 'ilerlemeEkle', { hedefId: h1, tarih: gunEkle_(bugun, 1), miktar: '5' }));
+  olmaz('Eksi miktar yok', i(A, 'ilerlemeEkle', { hedefId: h1, tarih: bugun, miktar: '-5' }));
+  olmaz('Başka öğrencinin hedefine giriş yok', i(B, 'ilerlemeEkle', { hedefId: h1, tarih: bugun, miktar: '5' }));
+  olmaz('Başka öğrencinin hedefini tamamlayamaz', i(B, 'hedefTamamla', { id: h1, tamam: true }));
+  var g1 = durum(h1).ilerlemeler[0].id;
+  olmaz('Başka öğrencinin kaydını silemez', i(B, 'ilerlemeSil', { id: g1 }));
+  olur('Kendi kaydını siler', i(A, 'ilerlemeSil', { id: g1 }));
+  dogru('Silince hedef yeniden açılır', durum(h1).durum === 'devam' && durum(h1).toplam === 40);
+  var h2 = hedef({ baslik: 'Eski deneme', tur: 'deneme', miktar: '3', bitis: dun });
+  dogru('Süresi dolan hedef', durum(h2).durum === 'suresiDoldu');
+  olmaz('Süresi dolana giriş yok', i(A, 'ilerlemeEkle', { hedefId: h2, tarih: dun, miktar: '1' }));
+  olur('Süre uzatılır', i(O, 'hedefSureDegistir', { id: h2, bitis: bugun }));
+  dogru('Uzatınca devam eder', durum(h2).durum === 'devam');
+  olur('Süre geri alınır', i(O, 'hedefSureDegistir', { id: h2, bitis: dun }));
+  var h3 = hedef({ baslik: 'Silinecek' });
+  olur('g', i(A, 'ilerlemeEkle', { hedefId: h3, tarih: bugun, miktar: '1' }));
+  olur('g', i(A, 'ilerlemeEkle', { hedefId: h1, tarih: bugun, miktar: '2' }));
+  olur('g', i(A, 'ilerlemeEkle', { hedefId: h3, tarih: bugun, miktar: '1' }));
+  olur('Hedef silinir', i(O, 'hedefSil', { id: h3 }));
+  dogru('Yalnızca o hedefin kayıtları silinir', !durum(h3) && durum(h1).toplam === 42 && SAHTE.defter.y.Ilerlemeler.s.length === 3);
+
+  // Program
+  var paz = pazartesi_(bugun);
+  dogru('Pazartesi hesabı', pazartesi_('2026-12-27') === '2026-12-21' && pazartesi_('2026-12-21') === '2026-12-21');
+  olur('Program', i(O, 'programEkle', { ogrenciId: a.id, tarih: bugun, ders: 'Matematik', sureDk: '120', konu: 'Üslü sayılar', aciklama: 'Test 4 ve 5' }));
+  olur('Program', i(O, 'programEkle', { ogrenciId: a.id, tarih: gunEkle_(paz, 6), ders: 'Türkçe', sureDk: '45' }));
+  var g = i(A, 'ogrenciPanel').veri.bugunProgram[0];
+  olur('Tiklenir', i(A, 'programTikle', { id: g.id, tamam: true, tamamZamani: '2020-01-01 00:00:00' }));
+  g = i(O, 'ogrenciDetay', { id: a.id }).veri.program.filter(function (p) { return p.id === g.id; })[0];
+  dogru('Tik saati sunucudan gelir', g.tamamZamani.slice(0, 16) === simdi_().slice(0, 16) || g.tamamZamani.slice(0, 10) === bugun);
+  olmaz('Başkasının görevi tiklenemez', i(B, 'programTikle', { id: g.id, tamam: true }));
+  var kop = olur('Hafta kopyalanır', i(O, 'programKopyala', { ogrenciId: a.id, hafta: paz }));
+  var kp = i(O, 'ogrenciDetay', { id: a.id, hafta: kop.hafta }).veri.program;
+  dogru('Kopyada tik yok', kp.length === 2 && kp.every(function (p) { return !p.tamamZamani; }));
+  olmaz('İkinci kez kopyalanmaz', i(O, 'programKopyala', { ogrenciId: a.id, hafta: paz }));
+  olmaz('Gelecek görev tiklenemez', i(A, 'programTikle', { id: kp[1].id, tamam: true }));
+
+  // Randevu ve özet
+  olur('Randevu', i(O, 'randevuEkle', { ogrenciId: b.id, tarih: gunEkle_(bugun, 2), saat: '17:30', konu: 'Haftalık görüşme' }));
+  olmaz('Bozuk saat', i(O, 'randevuEkle', { ogrenciId: b.id, tarih: bugun, saat: '25:00' }));
+  olmaz('Bozuk tarih', i(O, 'randevuEkle', { ogrenciId: b.id, tarih: '2026-02-30', saat: '10:00' }));
+  dogru('Randevu yalnızca sahibinde', i(B, 'ogrenciPanel').veri.randevular.length === 1 && i(A, 'ogrenciPanel').veri.randevular.length === 0);
+  dogru('B, A\'nın verisini görmez', i(B, 'ogrenciPanel').veri.hedefler.length === 0 && i(B, 'ogrenciPanel').veri.program.length === 0);
+  var oz = olur('Özet', i(O, 'ogretmenOzet'));
+  dogru('Özet içeriği', oz.ogrenciler.length === 2 && oz.hedefler.length === 2 && oz.randevular.length === 1 && oz.gunluk.length === 1);
+  dogru('Özet şifre bilgisi içermez', !/sifreOzet|tuz/.test(JSON.stringify(oz)));
+
+  // Hesap
+  olur('Pasife alınır', i(O, 'ogrenciGuncelle', { id: b.id, etiket: 'Zeynep Test', grup: 'ozel', aktif: '0' }));
+  olmaz('Pasif öğrencinin oturumu kapanır', i(B, 'ogrenciPanel'), 'OTURUM');
+  olmaz('Pasif öğrenci giremez', i('', 'giris', { kullaniciAdi: 'zeynep', sifre: 'test-zeynep-123' }));
+  olur('Aktif edilir', i(O, 'ogrenciGuncelle', { id: b.id, etiket: 'Zeynep Test', grup: 'ozel', aktif: '1' }));
+  for (var n = 0; n < 5; n++) i('', 'giris', { kullaniciAdi: 'zeynep', sifre: 'yanlis' });
+  olmaz('5 hatadan sonra kilit', i('', 'giris', { kullaniciAdi: 'zeynep', sifre: 'test-zeynep-123' }));
+  SAHTE.onbellek = {};
+  olur('Kilit açılınca girer', i('', 'giris', { kullaniciAdi: 'zeynep', sifre: 'test-zeynep-123' }));
+
+  return { gecen: gecen, kalan: kalan };
+})();

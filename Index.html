@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Öğrenci Takip Paneli</title>
+<style>
+  :root {
+    --zemin: #f3f5f4; --kart: #ffffff; --yazi: #1b2623; --soluk: #5c6b66; --cizgi: #dbe2df;
+    --ana: #17624f; --ana-acik: #e2f0eb; --kirmizi: #a8321f; --kirmizi-acik: #fbe9e5;
+    --sari: #80560a; --sari-acik: #fbf1d9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--zemin); color: var(--yazi); font: 16px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: 1.5rem; line-height: 1.25; }
+  h2 { font-size: 1.1rem; }
+  h3 { font-size: 1rem; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid #6fb8a3; outline-offset: 2px; }
+  .ust { background: var(--ana); color: #fff; }
+  .ust-ic { max-width: 1120px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 8px 16px; align-items: center; flex-wrap: wrap; }
+  .ust strong { margin-right: auto; }
+  .ust button { background: transparent; border: 1px solid rgba(255,255,255,.45); color: #fff; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  .menu { background: var(--kart); border-bottom: 1px solid var(--cizgi); }
+  .menu-ic { max-width: 1120px; margin: 0 auto; padding: 0 8px; display: flex; overflow-x: auto; }
+  .menu button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 12px; white-space: nowrap; cursor: pointer; color: var(--soluk); }
+  .menu button[aria-current="page"] { border-color: var(--ana); color: var(--ana); font-weight: 600; }
+  main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 60px; display: grid; gap: 18px; }
+  main > * { min-width: 0; }
+  .kart { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 12px; padding: 16px; display: grid; gap: 12px; align-content: start; }
+  .kart > * { min-width: 0; }
+  .iki { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: start; }
+  .dar { max-width: 460px; width: 100%; margin: 24px auto 0; }
+  .liste { list-style: none; margin: 0; padding: 0; display: grid; }
+  .liste > li { padding: 12px 0; border-top: 1px solid var(--cizgi); display: grid; gap: 6px; }
+  .liste > li:first-child { border-top: 0; padding-top: 0; }
+  .satir { display: flex; gap: 6px 12px; align-items: center; flex-wrap: wrap; }
+  .satir > .genis { flex: 1 1 180px; min-width: 0; }
+  .soluk { color: var(--soluk); font-size: .9rem; }
+  .metin { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .rozet { display: inline-block; font-size: .82rem; font-weight: 600; border-radius: 6px; padding: 2px 8px; background: var(--ana-acik); color: var(--ana); white-space: nowrap; }
+  .rozet.k { background: var(--kirmizi-acik); color: var(--kirmizi); }
+  .rozet.s { background: var(--sari-acik); color: var(--sari); }
+  .rozet.g { background: #e9edeb; color: var(--soluk); }
+  .dugme { background: var(--ana); color: #fff; border: 1px solid var(--ana); border-radius: 8px; padding: 9px 16px; cursor: pointer; font-weight: 600; }
+  .dugme.ikinci { background: transparent; color: var(--ana); }
+  .dugme.kucuk { padding: 4px 10px; font-size: .9rem; font-weight: 500; }
+  .dugme.sil { background: transparent; color: var(--kirmizi); border-color: transparent; }
+  button:disabled { opacity: .55; cursor: default; }
+  .bag { background: none; border: 0; padding: 0; color: var(--ana); font-weight: 600; cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+  form { display: grid; gap: 12px; }
+  .alanlar { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+  label { display: grid; gap: 4px; font-size: .9rem; font-weight: 600; min-width: 0; }
+  input, select, textarea { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid #a9b7b2; border-radius: 8px; background: #fff; font-weight: 400; font-size: 1rem; }
+  textarea { min-height: 80px; resize: vertical; }
+  details > summary { cursor: pointer; color: var(--ana); font-weight: 600; }
+  details[open] > summary { margin-bottom: 12px; }
+  .cubuk { height: 8px; border-radius: 4px; background: #e3e9e6; overflow: hidden; }
+  .cubuk i { display: block; height: 100%; background: var(--ana); }
+  .hafta { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+  .gun { border: 1px solid var(--cizgi); border-radius: 10px; padding: 10px; display: grid; gap: 8px; align-content: start; }
+  .gun.bugun { border: 2px solid var(--ana); }
+  .gorev { border-top: 1px solid var(--cizgi); padding-top: 8px; display: grid; gap: 2px; }
+  .gorev label { display: flex; gap: 10px; align-items: flex-start; font-size: 1rem; cursor: pointer; }
+  .gorev input { width: 22px; height: 22px; flex: none; margin-top: 1px; accent-color: var(--ana); }
+  .uyari { background: var(--kirmizi-acik); color: var(--kirmizi); border-radius: 8px; padding: 10px 12px; }
+  .bilgi { background: var(--ana-acik); border-radius: 8px; padding: 12px; }
+  .bilgi code { font-size: 1.1rem; user-select: all; }
+  #duyuru { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); max-width: calc(100vw - 32px); background: #1b2623; color: #fff; padding: 10px 16px; border-radius: 8px; z-index: 9; }
+  #duyuru.hatali { background: var(--kirmizi); }
+  #duyuru:empty { display: none; }
+</style>
+</head>
+<body>
+<div id="uygulama"><main><p class="soluk">Yükleniyor…</p></main></div>
+<div id="duyuru" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var kok = document.getElementById('uygulama');
+  var duyuruKutusu = document.getElementById('duyuru');
+  var D = { token: oku(), ben: null, sayfa: '', ogrenciId: '', hafta: '', yeniHesap: null, istekNo: 0 };
+  var GUNLER = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+  var TUR = { soru: 'Soru çözme', deneme: 'Deneme', diger: 'Diğer' };
+
+  /* ---------- Yardımcılar ---------- */
+
+  function oku() { try { return localStorage.getItem('panelOturum') || ''; } catch (e) { return ''; } }
+  function sakla(t) { D.token = t; try { t ? localStorage.setItem('panelOturum', t) : localStorage.removeItem('panelOturum'); } catch (e) {} }
+
+  // Kullanıcıdan gelen her metin ekrana bundan geçerek yazılır.
+  function k(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function cagir(eylem, veri) {
+    return new Promise(function (tamam, olmadi) {
+      google.script.run
+        .withSuccessHandler(function (y) {
+          if (y && y.ok) return tamam(y.veri);
+          var e = new Error((y && y.hata) || 'Sunucudan yanıt alınamadı.');
+          e.kod = y && y.kod;
+          olmadi(e);
+        })
+        .withFailureHandler(function () { olmadi(new Error('Bağlantı kurulamadı. İnternetinizi kontrol edip tekrar deneyin.')); })
+        .api({ token: D.token, eylem: eylem, veri: veri || {} });
+    });
+  }
+
+  var duyuruSayaci;
+  function duyur(m, hatali) {
+    clearTimeout(duyuruSayaci);
+    duyuruKutusu.className = hatali ? 'hatali' : '';
+    duyuruKutusu.textContent = m;
+    duyuruSayaci = setTimeout(function () { duyuruKutusu.textContent = ''; }, hatali ? 7000 : 3000);
+  }
+
+  function hataGoster(e) {
+    if (e.kod === 'OTURUM') { cikis(); }
+    else if (e.kod === 'SIFRE') { D.ben.sifreDegismeli = true; ciz(); }
+    duyur(e.message, true);
+  }
+
+  function gunEkle(d, n) { var t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
+  function gunNo(d) { return (new Date(d + 'T00:00:00Z').getUTCDay() + 6) % 7; }
+  function tarih(d) { return d ? d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4) : ''; }
+  function gunlu(d) { return tarih(d) + ' ' + GUNLER[gunNo(d)]; }
+  function zaman(z) { return gunlu(z.slice(0, 10)) + ', saat ' + z.slice(11, 16); }
+  function sure(dk) { var s = Math.floor(dk / 60), m = dk % 60; return (s ? s + ' saat' : '') + (s && m ? ' ' : '') + (m ? m + ' dk' : ''); }
+  function secenek(deger, yazi, secili) { return '<option value="' + k(deger) + '"' + (deger === secili ? ' selected' : '') + '>' + k(yazi) + '</option>'; }
+  function alan(ad, etiket, ek, deger) { return '<label>' + k(etiket) + '<input name="' + ad + '" value="' + k(deger) + '" ' + (ek || '') + '></label>'; }
+  function metinAlani(ad, etiket, ek, deger) { return '<label>' + k(etiket) + '<textarea name="' + ad + '" ' + (ek || '') + '>' + k(deger) + '</textarea></label>'; }
+  function gizli(ad, deger) { return '<input type="hidden" name="' + ad + '" value="' + k(deger) + '">'; }
+  function islem(eylem, veri, yazi, sinif, onay) {
+    return '<button type="button" class="dugme kucuk ' + (sinif || 'ikinci') + '" data-islem="' + eylem + '" data-veri="' + k(JSON.stringify(veri)) + '"' +
+      (onay ? ' data-onay="' + k(onay) + '"' : '') + '>' + k(yazi) + '</button>';
+  }
+  function liste(dizi, satir, bos) {
+    return dizi.length ? '<ul class="liste">' + dizi.map(function (x) { return '<li>' + satir(x) + '</li>'; }).join('') + '</ul>' : '<p class="soluk">' + k(bos) + '</p>';
+  }
+  function kart(baslik, ic) { return '<section class="kart"><h2>' + k(baslik) + '</h2>' + ic + '</section>'; }
+  function durumRozeti(h) {
+    return h.durum === 'tamamlandi' ? '<span class="rozet">Tamamlandı</span>'
+      : h.durum === 'suresiDoldu' ? '<span class="rozet k">Süresi doldu</span>' : '<span class="rozet s">Devam ediyor</span>';
+  }
+  function ilerleme(h) {
+    if (!h.miktar) return h.toplam ? '<p class="soluk">Girilen: ' + h.toplam + ' ' + k(h.birim) + '</p>' : '';
+    var y = Math.min(100, Math.round(h.toplam / h.miktar * 100));
+    return '<div class="cubuk"><i style="width:' + y + '%"></i></div><p class="soluk">' + h.toplam + ' / ' + h.miktar + ' ' + k(h.birim) + ' (%' + y + ')</p>';
+  }
+
+  /* ---------- İskelet ---------- */
+
+  function cerceve(ic) {
+    var menu = '';
+    if (D.ben && !D.ben.sifreDegismeli && !D.ben.profilEksik) {
+      var s = D.ben.rol === 'ogretmen'
+        ? [['ana', 'Ana sayfa'], ['teknobil', 'Teknobil Koleji'], ['ozel', 'Özel ders'], ['ekle', 'Öğrenci ekle'], ['sifre', 'Şifre']]
+        : [['bugun', 'Bugün'], ['program', 'Ders programım'], ['hedefler', 'Hedeflerim'], ['profil', 'Bilgilerim'], ['sifre', 'Şifre']];
+      menu = '<nav class="menu"><div class="menu-ic">' + s.map(function (x) {
+        return '<button type="button" data-git="' + x[0] + '"' + (D.sayfa === x[0] ? ' aria-current="page"' : '') + '>' + x[1] + '</button>';
+      }).join('') + '</div></nav>';
+    }
+    kok.innerHTML = (D.ben ? '<header class="ust"><div class="ust-ic"><strong>Öğrenci Takip Paneli</strong><span>' + k(D.ben.ad) +
+      '</span><button type="button" data-cikis>Çıkış</button></div></header>' : '') + menu + '<main>' + ic + '</main>';
+  }
+
+  function cikis() { sakla(''); D.ben = null; D.yeniHesap = null; ciz(); }
+
+  function ciz() {
+    var no = ++D.istekNo;
+    if (!D.ben) return cerceve(girisEkrani());
+    if (D.ben.sifreDegismeli) return cerceve(sifreEkrani(true));
+    if (D.ben.profilEksik) return cerceve(profilFormu(null, true));
+    if (!D.sayfa) D.sayfa = D.ben.rol === 'ogretmen' ? 'ana' : 'bugun';
+    if (D.sayfa === 'sifre') return cerceve(sifreEkrani(false));
+    if (D.sayfa === 'ekle') return cerceve(ekleEkrani());
+    var istek = D.ben.rol === 'ogrenci' ? cagir('ogrenciPanel', { hafta: D.hafta })
+      : D.sayfa === 'ogrenci' ? cagir('ogrenciDetay', { id: D.ogrenciId, hafta: D.hafta }) : cagir('ogretmenOzet');
+    kok.setAttribute('aria-busy', 'true');
+    return istek.then(function (v) {
+      if (no !== D.istekNo) return;
+      kok.removeAttribute('aria-busy');
+      var ekran = D.ben.rol === 'ogrenci'
+        ? { bugun: bugunEkrani, program: ogrenciProgrami, hedefler: ogrenciHedefleri, profil: function (x) { return profilFormu(x.profil, false); } }[D.sayfa]
+        : { ana: anaSayfa, teknobil: teknobilEkrani, ozel: ozelEkrani, ogrenci: detayEkrani }[D.sayfa];
+      cerceve(ekran(v));
+    }).catch(function (e) {
+      if (no !== D.istekNo) return;
+      kok.removeAttribute('aria-busy');
+      if (e.kod !== 'OTURUM' && e.kod !== 'SIFRE') cerceve('<section class="kart"><p>' + k(e.message) + '</p><div><button type="button" class="dugme" data-yenile>Tekrar dene</button></div></section>');
+      hataGoster(e);
+    });
+  }
+
+  /* ---------- Giriş, şifre, profil ---------- */
+
+  function girisEkrani() {
+    return '<section class="kart dar"><h1>Öğrenci Takip Paneli</h1><form data-form="giris">' +
+      alan('kullaniciAdi', 'Kullanıcı adı', 'required autocomplete="username" autocapitalize="none" spellcheck="false"') +
+      alan('sifre', 'Şifre', 'type="password" required autocomplete="current-password"') +
+      '<button class="dugme">Giriş yap</button></form><p class="soluk">Hesabınız yoksa veya şifrenizi unuttuysanız öğretmeninize yazın.</p></section>';
+  }
+
+  function sifreEkrani(zorunlu) {
+    return '<section class="kart dar"><h1>' + (zorunlu ? 'Yeni şifrenizi belirleyin' : 'Şifre değiştir') + '</h1>' +
+      (zorunlu ? '<p class="soluk">Geçici şifreyle girdiniz. Devam etmek için kendinize bir şifre seçin.</p>' : '') +
+      '<form data-form="sifreDegistir">' +
+      alan('eski', zorunlu ? 'Geçici şifre' : 'Mevcut şifre', 'type="password" required autocomplete="current-password"') +
+      alan('yeni', 'Yeni şifre (en az 8 karakter)', 'type="password" required minlength="8" autocomplete="new-password"') +
+      alan('tekrar', 'Yeni şifre (tekrar)', 'type="password" required minlength="8" autocomplete="new-password"') +
+      '<button class="dugme">Şifreyi kaydet</button></form></section>';
+  }
+
+  function profilFormu(p, ilk) {
+    p = p || {};
+    return '<section class="kart dar"><h1>' + (ilk ? 'Hoş geldin, bilgilerini gir' : 'Bilgilerim') + '</h1><form data-form="profilKaydet">' +
+      alan('adSoyad', 'İsim soyisim', 'required maxlength="80" autocomplete="name"', p.adSoyad) +
+      alan('baslangicTarihi', 'Başlangıç tarihi', 'type="date" required', p.baslangicTarihi) +
+      alan('okul', 'Okul', 'required maxlength="120"', p.okul) +
+      alan('sinif', 'Sınıf (örnek: 8/A)', 'required maxlength="20"', p.sinif) +
+      metinAlani('hedef', 'Hedefin (örnek: kazanmak istediğin okul)', 'required maxlength="300"', p.hedef) +
+      '<button class="dugme">Kaydet</button></form></section>';
+  }
+
+  /* ---------- Öğrenci ekranları ---------- */
+
+  function gorevSatiri(p, bugun, ogretmen) {
+    var bilgi = '<span><strong>' + k(p.ders) + '</strong> · ' + sure(p.sureDk) + (p.konu ? '<br>' + k(p.konu) : '') + '</span>';
+    var onay = p.tamamZamani
+      ? '<span class="soluk">Onay: ' + (p.tamamZamani.slice(0, 10) === p.tarih ? 'saat ' : tarih(p.tamamZamani) + ' ') + p.tamamZamani.slice(11, 16) +
+        (p.tamamZamani.slice(0, 10) > p.tarih ? ' <span class="rozet s">Sonradan</span>' : '') + '</span>'
+      : ogretmen && p.tarih < bugun ? '<span><span class="rozet k">Yapılmadı</span></span>' : '';
+    return '<div class="gorev">' + (ogretmen
+      ? bilgi + (p.aciklama ? '<span class="soluk metin">' + k(p.aciklama) + '</span>' : '') + onay + '<div>' + islem('programSil', { id: p.id }, 'Sil', 'sil', 'Bu görev silinsin mi?') + '</div>'
+      : '<label><input type="checkbox" data-tik="' + k(p.id) + '"' + (p.tamamZamani ? ' checked' : '') + (p.tarih > bugun ? ' disabled' : '') + '>' + bilgi + '</label>' +
+        (p.aciklama ? '<span class="soluk metin">' + k(p.aciklama) + '</span>' : '') + onay) + '</div>';
+  }
+
+  function haftaTablosu(v, ogretmen) {
+    var gunler = GUNLER.map(function (ad, i) {
+      var d = gunEkle(v.hafta, i);
+      var g = v.program.filter(function (p) { return p.tarih === d; });
+      return '<div class="gun' + (d === v.bugun ? ' bugun' : '') + '"><h3>' + ad + ' <span class="soluk">' + tarih(d).slice(0, 5) + '</span></h3>' +
+        (g.length ? g.map(function (p) { return gorevSatiri(p, v.bugun, ogretmen); }).join('') : '<p class="soluk">Görev yok</p>') + '</div>';
+    }).join('');
+    var biten = v.program.filter(function (p) { return p.tamamZamani; }).length;
+    return '<div class="satir"><button type="button" class="dugme kucuk ikinci" data-hafta="' + gunEkle(v.hafta, -7) + '">Önceki hafta</button>' +
+      '<strong>' + tarih(v.hafta) + ' - ' + tarih(gunEkle(v.hafta, 6)) + '</strong>' +
+      '<button type="button" class="dugme kucuk ikinci" data-hafta="' + gunEkle(v.hafta, 7) + '">Sonraki hafta</button>' +
+      (v.program.length ? '<span class="soluk">' + biten + ' / ' + v.program.length + ' görev tamamlandı</span>' : '') + '</div><div class="hafta">' + gunler + '</div>';
+  }
+
+  function bugunEkrani(v) {
+    var acik = v.hedefler.filter(function (h) { return h.durum === 'devam' && h.baslangic <= v.bugun; });
+    return '<h1>' + gunlu(v.bugun) + '</h1><div class="iki">' +
+      kart('Bugünkü çalışmalarım', v.bugunProgram.length ? v.bugunProgram.map(function (p) { return gorevSatiri(p, v.bugun, false); }).join('') : '<p class="soluk">Bugün için görev yok.</p>') +
+      kart('Randevularım', liste(v.randevular, function (r) { return '<strong>' + zaman(r.zaman) + '</strong>' + (r.konu ? '<span class="soluk">' + k(r.konu) + '</span>' : ''); }, 'Planlanmış randevun yok.')) +
+      '</div>' + kart('Devam eden hedeflerim', liste(acik, function (h) { return ogrenciHedefi(h, v.bugun); }, 'Devam eden hedefin yok.'));
+  }
+
+  function ogrenciProgrami(v) { return '<h1>Ders programım</h1><section class="kart">' + haftaTablosu(v, false) + '</section>'; }
+
+  function ogrenciHedefleri(v) {
+    var acik = v.hedefler.filter(function (h) { return h.durum === 'devam'; });
+    var kapali = v.hedefler.filter(function (h) { return h.durum !== 'devam'; }).reverse();
+    return '<h1>Hedeflerim</h1>' + kart('Devam edenler', liste(acik, function (h) { return ogrenciHedefi(h, v.bugun); }, 'Devam eden hedefin yok.')) +
+      kart('Bitenler ve süresi dolanlar', liste(kapali, function (h) { return ogrenciHedefi(h, v.bugun); }, 'Henüz yok.'));
+  }
+
+  function hedefBasligi(h) {
+    return '<div class="satir"><strong class="genis">' + k(h.baslik) + '</strong><span class="rozet g">' + TUR[h.tur] + '</span>' + durumRozeti(h) + '</div>' +
+      '<p class="soluk">' + tarih(h.baslangic) + ' - ' + tarih(h.bitis) + (h.tamamZamani ? ' · Tamamlanma: ' + tarih(h.tamamZamani) + ' ' + h.tamamZamani.slice(11, 16) : '') + '</p>' +
+      (h.aciklama ? '<p class="metin">' + k(h.aciklama) + '</p>' : '') + ilerleme(h);
+  }
+
+  function girisler(h, silinir) {
+    if (!h.ilerlemeler.length) return '';
+    return '<details><summary>Günlük kayıtlar (' + h.ilerlemeler.length + ')</summary>' + liste(h.ilerlemeler, function (i) {
+      return '<div class="satir"><span class="genis">' + gunlu(i.tarih) + ': <strong>' + i.miktar + ' ' + k(h.birim) + '</strong></span>' +
+        (silinir ? islem('ilerlemeSil', { id: i.id }, 'Sil', 'sil', 'Bu kayıt silinsin mi?') : '') + '</div>' +
+        (i.aciklama ? '<span class="metin">' + k(i.aciklama) + '</span>' : '') + '<span class="soluk">Giriş: ' + tarih(i.kayitZamani) + ' ' + i.kayitZamani.slice(11, 16) + '</span>';
+    }, '') + '</details>';
+  }
+
+  function ogrenciHedefi(h, bugun) {
+    var acik = bugun <= h.bitis && bugun >= h.baslangic;
+    return hedefBasligi(h) + (acik ? '<details><summary>İlerleme gir</summary><form data-form="ilerlemeEkle">' + gizli('hedefId', h.id) + '<div class="alanlar">' +
+      alan('tarih', 'Hangi gün?', 'type="date" required min="' + h.baslangic + '" max="' + bugun + '"', bugun) +
+      alan('miktar', 'Kaç ' + h.birim + '?', 'type="number" required min="1" step="1" inputmode="numeric"') + '</div>' +
+      alan('aciklama', h.tur === 'deneme' ? 'Netlerin veya notun (isteğe bağlı)' : 'Not (isteğe bağlı)', 'maxlength="300"') +
+      '<div><button class="dugme">Kaydet</button></div></form></details>' : '') + girisler(h, acik) +
+      (acik ? '<div>' + (h.tamamZamani ? islem('hedefTamamla', { id: h.id, tamam: false }, 'Tamamlandı işaretini kaldır')
+        : islem('hedefTamamla', { id: h.id, tamam: true }, 'Hedefi tamamladım', ' ')) + '</div>' : '');
+  }
+
+  /* ---------- Öğretmen ekranları ---------- */
+
+  function kisi(o) { return '<button type="button" class="bag" data-ogrenci="' + k(o.id) + '">' + k(o.ad) + '</button>'; }
+  function yer(o) { return o.grup === 'teknobil' ? 'Teknobil' + (o.sinif ? ' ' + o.sinif : '') : 'Özel ders'; }
+
+  function anaSayfa(v) {
+    var o = {};
+    v.ogrenciler.forEach(function (x) { if (x.aktif) o[x.id] = x; });
+    var hedefler = v.hedefler.filter(function (h) { return o[h.ogrenciId]; });
+    var dolan = hedefler.filter(function (h) { return h.durum === 'suresiDoldu'; }).reverse();
+    var tamam = hedefler.filter(function (h) { return h.durum === 'tamamlandi'; }).sort(function (a, b) { return a.tamamZamani < b.tamamZamani ? 1 : -1; });
+    var devam = hedefler.filter(function (h) { return h.durum === 'devam'; });
+    var sinir = gunEkle(v.bugun, 8);
+    var rand = v.randevular.filter(function (r) { return o[r.ogrenciId]; });
+    var yakin = rand.filter(function (r) { return r.zaman >= v.simdi && r.zaman < sinir; });
+    var gecmis = rand.filter(function (r) { return r.zaman < v.simdi; });
+    var gunluk = v.gunluk.filter(function (p) { return o[p.ogrenciId]; });
+    function hedefSatiri(h) {
+      return '<div class="satir"><span class="genis">' + kisi(o[h.ogrenciId]) + ' <span class="soluk">' + k(yer(o[h.ogrenciId])) + '</span></span>' + durumRozeti(h) + '</div><span>' + k(h.baslik) +
+        '</span><span class="soluk">' + (h.tamamZamani ? 'Tamamlanma: ' + tarih(h.tamamZamani) + ' ' + h.tamamZamani.slice(11, 16) : 'Bitiş: ' + gunlu(h.bitis)) + '</span>' + ilerleme(h);
+    }
+    function randevuSatiri(r) {
+      return '<div class="satir"><span class="genis">' + kisi(o[r.ogrenciId]) + '</span>' + (r.zaman.slice(0, 10) === v.bugun ? '<span class="rozet s">Bugün</span>' : '') +
+        '</div><span>' + zaman(r.zaman) + (r.konu ? ' · ' + k(r.konu) : '') + '</span>';
+    }
+    return '<h1>' + gunlu(v.bugun) + '</h1><div class="iki">' +
+      kart('Süresi dolan hedefler (' + dolan.length + ')', liste(dolan, hedefSatiri, 'Süresi dolmuş hedef yok.')) +
+      kart('Yaklaşan randevular (7 gün)', liste(yakin, randevuSatiri, 'Önümüzdeki 7 günde randevu yok.') +
+        (gecmis.length ? '<h3>Sonucu işaretlenmemiş randevular</h3>' + liste(gecmis, function (r) {
+          return randevuSatiri(r) + '<div>' + islem('randevuDurum', { id: r.id, durum: 'yapildi' }, 'Yapıldı') + ' ' + islem('randevuDurum', { id: r.id, durum: 'iptal' }, 'Yapılmadı') + '</div>';
+        }, '') : '')) +
+      kart('Tamamlanan hedefler (' + tamam.length + ')', liste(tamam.slice(0, 15), hedefSatiri, 'Henüz tamamlanan hedef yok.')) +
+      kart('Devam eden hedefler (' + devam.length + ')', liste(devam, hedefSatiri, 'Devam eden hedef yok.')) +
+      '</div>' + kart('Bugünün ders programı', liste(gunluk, function (p) {
+        return '<div class="satir"><span class="genis">' + kisi(o[p.ogrenciId]) + ' · ' + k(p.ders) + ' · ' + sure(p.sureDk) + (p.konu ? ' · ' + k(p.konu) : '') + '</span>' +
+          (p.tamamZamani ? '<span class="rozet">Onay: ' + p.tamamZamani.slice(11, 16) + '</span>' : '<span class="rozet g">Bekliyor</span>') + '</div>';
+      }, 'Bugün için planlanmış görev yok.'));
+  }
+
+  function ogrenciListesi(v, dizi, bos) {
+    return liste(dizi, function (x) {
+      var h = v.hedefler.filter(function (y) { return y.ogrenciId === x.id; });
+      function say(d) { return h.filter(function (y) { return y.durum === d; }).length; }
+      return '<div class="satir"><span class="genis">' + kisi(x) + (x.profilVar ? '' : ' <span class="rozet g">Bilgilerini girmedi</span>') + '</span>' +
+        (say('suresiDoldu') ? '<span class="rozet k">' + say('suresiDoldu') + ' süresi doldu</span>' : '') +
+        (say('devam') ? '<span class="rozet s">' + say('devam') + ' devam ediyor</span>' : '') +
+        (say('tamamlandi') ? '<span class="rozet">' + say('tamamlandi') + ' tamamlandı</span>' : '') +
+        '</div><span class="soluk">Bu haftaki program: ' + (x.hafta.toplam ? x.hafta.biten + ' / ' + x.hafta.toplam + ' görev' : 'yok') + '</span>';
+    }, bos);
+  }
+
+  function sirala(d) { return d.sort(function (a, b) { return a.ad.localeCompare(b.ad, 'tr'); }); }
+
+  function arsiv(v, grup) {
+    var p = sirala(v.ogrenciler.filter(function (x) { return !x.aktif && x.grup === grup; }));
+    return p.length ? '<details><summary>Pasif öğrenciler (' + p.length + ')</summary><div class="kart">' + ogrenciListesi(v, p, '') + '</div></details>' : '';
+  }
+
+  function teknobilEkrani(v) {
+    var s = {};
+    sirala(v.ogrenciler.filter(function (x) { return x.aktif && x.grup === 'teknobil'; })).forEach(function (x) { (s[x.sinif] = s[x.sinif] || []).push(x); });
+    var adlar = Object.keys(s).sort(function (a, b) { return !a ? 1 : !b ? -1 : a.localeCompare(b, 'tr', { numeric: true }); });
+    return '<h1>Teknobil Koleji</h1>' + (adlar.length ? '<div class="iki">' + adlar.map(function (a) {
+      return kart((a || 'Sınıfı girilmemiş') + ' (' + s[a].length + ')', ogrenciListesi(v, s[a], ''));
+    }).join('') + '</div>' : '<p class="soluk">Henüz Teknobil öğrencisi eklenmedi.</p>') + arsiv(v, 'teknobil');
+  }
+
+  function ozelEkrani(v) {
+    return '<h1>Özel ders öğrencileri</h1><section class="kart">' +
+      ogrenciListesi(v, sirala(v.ogrenciler.filter(function (x) { return x.aktif && x.grup === 'ozel'; })), 'Henüz özel ders öğrencisi eklenmedi.') + '</section>' + arsiv(v, 'ozel');
+  }
+
+  function hesapKutusu() {
+    var y = D.yeniHesap;
+    return y ? '<div class="bilgi"><p>Öğrenciye iletin. Bu şifre bir daha gösterilmez.</p><p>Kullanıcı adı: <code>' + k(y.kullaniciAdi) + '</code></p><p>Geçici şifre: <code>' + k(y.sifre) + '</code></p></div>' : '';
+  }
+
+  function grupSecimi(g) { return '<label>Grup<select name="grup" required>' + secenek('', 'Seçin', g) + secenek('teknobil', 'Teknobil Koleji', g) + secenek('ozel', 'Özel ders', g) + '</select></label>'; }
+
+  function ekleEkrani() {
+    return '<section class="kart dar"><h1>Öğrenci ekle</h1>' + hesapKutusu() + '<form data-form="ogrenciEkle">' +
+      alan('etiket', 'Öğrencinin adı', 'required maxlength="80"') +
+      alan('kullaniciAdi', 'Kullanıcı adı (örnek: ayse.yilmaz)', 'required minlength="3" maxlength="30" autocapitalize="none" spellcheck="false" autocomplete="off"') +
+      grupSecimi('') + '<button class="dugme">Hesabı oluştur</button></form>' +
+      '<p class="soluk">Okul, sınıf, hedef gibi bilgileri öğrenci ilk girişinde kendisi girer.</p></section>';
+  }
+
+  function detayEkrani(v) {
+    var o = v.ogrenci, p = v.profil;
+    var oid = gizli('ogrenciId', o.id);
+    var ders = '<datalist id="dersler">' + ['Türkçe', 'Matematik', 'Fen Bilimleri', 'Sosyal Bilgiler', 'İnkılap Tarihi', 'İngilizce', 'Din Kültürü', 'Edebiyat', 'Geometri', 'Fizik', 'Kimya', 'Biyoloji', 'Tarih', 'Coğrafya', 'Felsefe', 'Kitap okuma', 'Deneme'].map(function (d) { return '<option value="' + d + '">'; }).join('') + '</datalist>';
+    var varsayilanGun = v.bugun >= v.hafta && v.bugun <= gunEkle(v.hafta, 6) ? v.bugun : v.hafta;
+
+    var bilgiler = p ? '<p>' + k(p.okul) + ' · ' + k(p.sinif) + ' · Başlangıç: ' + tarih(p.baslangicTarihi) + '</p><p class="metin"><strong>Hedefi:</strong> ' + k(p.hedef) + '</p>' : '<p class="soluk">Öğrenci bilgilerini henüz girmedi.</p>';
+
+    var program = '<section class="kart"><h2>Haftalık ders programı</h2>' + haftaTablosu(v, true) +
+      (v.program.length ? '<div>' + islem('programKopyala', { ogrenciId: o.id, hafta: v.hafta }, 'Bu haftayı sonraki haftaya kopyala') + '</div>' : '') +
+      '<details open><summary>Görev ekle</summary><form data-form="programEkle">' + oid + '<div class="alanlar"><label>Gün<select name="tarih">' +
+      GUNLER.map(function (g, i) { var d = gunEkle(v.hafta, i); return secenek(d, g + ' ' + tarih(d).slice(0, 5), D.sonGun && D.sonGun >= v.hafta && D.sonGun <= gunEkle(v.hafta, 6) ? D.sonGun : varsayilanGun); }).join('') + '</select></label>' +
+      alan('ders', 'Ders', 'required maxlength="80" list="dersler"') +
+      '<label>Süre<select name="sureDk">' + [30, 45, 60, 90, 120, 150, 180, 240].map(function (d) { return '<option value="' + d + '"' + (d === 60 ? ' selected' : '') + '>' + sure(d) + '</option>'; }).join('') + '</select></label>' +
+      alan('konu', 'Konu (isteğe bağlı)', 'maxlength="150"') + '</div>' + metinAlani('aciklama', 'Açıklama (isteğe bağlı)', 'maxlength="500"') + '<div><button class="dugme">Programa ekle</button></div></form></details>' + ders + '</section>';
+
+    var hedef = kart('Hedefler', liste(v.hedefler.slice().reverse(), function (h) {
+      return hedefBasligi(h) + girisler(h, false) + '<details><summary>Düzenle</summary><form data-form="hedefSureDegistir">' + gizli('id', h.id) +
+        alan('bitis', 'Bitiş tarihi', 'type="date" required min="' + h.baslangic + '"', h.bitis) + '<div class="satir"><button class="dugme kucuk">Süreyi kaydet</button>' +
+        islem('hedefSil', { id: h.id }, 'Hedefi sil', 'sil', 'Hedef ve öğrencinin bu hedefe girdiği tüm kayıtlar kalıcı olarak silinsin mi?') + '</div></form></details>';
+    }, 'Henüz hedef verilmedi.') + '<details><summary>Hedef ver</summary><form data-form="hedefEkle">' + oid + '<div class="alanlar"><label>Tür<select name="tur">' +
+      secenek('soru', 'Soru çözme') + secenek('deneme', 'Deneme') + secenek('diger', 'Diğer') + '</select></label>' +
+      alan('miktar', 'Miktar (soru / deneme sayısı)', 'type="number" min="1" step="1"') + '</div>' + alan('baslik', 'Başlık (örnek: Üslü sayılar 300 soru)', 'required maxlength="150"') + '<div class="alanlar">' +
+      alan('baslangic', 'Başlangıç', 'type="date" required', v.bugun) + alan('bitis', 'Bitiş', 'type="date" required', gunEkle(v.bugun, 7)) + '</div>' +
+      metinAlani('aciklama', 'Açıklama (isteğe bağlı)', 'maxlength="1000"') + '<div><button class="dugme">Hedefi ver</button></div></form></details>');
+
+    var notlar = kart('Görüşme notları', '<p class="soluk">Bu notları yalnızca siz görürsünüz.</p><details><summary>Not ekle</summary><form data-form="notEkle">' + oid +
+      alan('tarih', 'Görüşme tarihi', 'type="date" required', v.bugun) + metinAlani('metin', 'Not', 'required maxlength="10000" rows="6"') + '<div><button class="dugme">Notu kaydet</button></div></form></details>' +
+      liste(v.notlar, function (n) {
+        return '<strong>' + gunlu(n.tarih) + '</strong><p class="metin">' + k(n.metin) + '</p><details><summary>Düzenle</summary><form data-form="notGuncelle">' + gizli('id', n.id) +
+          alan('tarih', 'Görüşme tarihi', 'type="date" required', n.tarih) + metinAlani('metin', 'Not', 'required maxlength="10000" rows="6"', n.metin) +
+          '<div class="satir"><button class="dugme kucuk">Kaydet</button>' + islem('notSil', { id: n.id }, 'Notu sil', 'sil', 'Bu görüşme notu kalıcı olarak silinsin mi?') + '</div></form></details>';
+      }, 'Henüz not yok.'));
+
+    var DURUM = { planlandi: '<span class="rozet s">Planlandı</span>', yapildi: '<span class="rozet">Yapıldı</span>', iptal: '<span class="rozet g">Yapılmadı</span>' };
+    var randevu = kart('Randevular', '<details><summary>Randevu ekle</summary><form data-form="randevuEkle">' + oid + '<div class="alanlar">' + alan('tarih', 'Gün', 'type="date" required', v.bugun) +
+      alan('saat', 'Saat', 'type="time" required') + '</div>' + alan('konu', 'Konu (isteğe bağlı, öğrenci de görür)', 'maxlength="200"') + '<div><button class="dugme">Randevuyu kaydet</button></div></form></details>' +
+      liste(v.randevular.slice().reverse(), function (r) {
+        return '<div class="satir"><span class="genis">' + zaman(r.zaman) + (r.konu ? ' · ' + k(r.konu) : '') + '</span>' + DURUM[r.durum] + '</div>' +
+          (r.durum === 'planlandi' ? '<div>' + islem('randevuDurum', { id: r.id, durum: 'yapildi' }, 'Yapıldı') + ' ' + islem('randevuDurum', { id: r.id, durum: 'iptal' }, 'İptal / yapılmadı') + '</div>' : '');
+      }, 'Henüz randevu yok.'));
+
+    var hesap = kart('Hesap ayarları', hesapKutusu() + '<p class="soluk">Kullanıcı adı: ' + k(o.kullaniciAdi) + '</p><form data-form="ogrenciGuncelle">' + gizli('id', o.id) +
+      alan('etiket', 'Öğrencinin adı', 'required maxlength="80"', o.etiket) + '<div class="alanlar">' + grupSecimi(o.grup) +
+      '<label>Durum<select name="aktif">' + secenek('1', 'Aktif', o.aktif ? '1' : '0') + secenek('0', 'Pasif (giriş yapamaz)', o.aktif ? '1' : '0') + '</select></label></div><div class="satir"><button class="dugme kucuk">Kaydet</button>' +
+      islem('ogrenciSifreSifirla', { id: o.id }, 'Şifresini sıfırla', '', 'Öğrencinin mevcut şifresi geçersiz olacak. Devam edilsin mi?') + '</div></form>');
+
+    return '<div class="satir"><h1 class="genis">' + k(p ? p.adSoyad : o.etiket) + '</h1><span class="rozet g">' + (o.grup === 'teknobil' ? 'Teknobil Koleji' : 'Özel ders') + '</span>' + (o.aktif ? '' : '<span class="rozet k">Pasif</span>') + '</div>' +
+      '<section class="kart">' + bilgiler + '</section>' + program + '<div class="iki">' + hedef + notlar + randevu + hesap + '</div>';
+  }
+
+  /* ---------- Olaylar ---------- */
+
+  var MESAJ = { profilKaydet: 'Bilgiler kaydedildi.', sifreDegistir: 'Şifreniz değiştirildi.', programTikle: '', giris: '', ogrenciEkle: 'Hesap oluşturuldu.' };
+
+  function sonra(eylem, sonuc, veri) {
+    if (eylem === 'giris' || eylem === 'sifreDegistir') { sakla(sonuc.token); D.ben = sonuc.ben; D.sayfa = ''; D.hafta = ''; }
+    if (eylem === 'profilKaydet') { D.ben.profilEksik = false; D.ben.ad = veri.adSoyad; }
+    if (eylem === 'ogrenciEkle' || eylem === 'ogrenciSifreSifirla') D.yeniHesap = sonuc;
+    if (eylem === 'programEkle') D.sonGun = veri.tarih;
+    if (eylem === 'programKopyala') D.hafta = sonuc.hafta;
+    var m = MESAJ[eylem] === undefined ? 'Kaydedildi.' : MESAJ[eylem];
+    if (m) duyur(m);
+    return ciz();
+  }
+
+  function calistir(eylem, veri, dugme) {
+    if (dugme) dugme.disabled = true;
+    return cagir(eylem, veri).then(function (s) { return sonra(eylem, s, veri); }).catch(function (e) {
+      if (dugme) dugme.disabled = false;
+      hataGoster(e);
+      return Promise.reject(e);
+    });
+  }
+
+  function git(sayfa) { D.sayfa = sayfa; D.hafta = ''; D.yeniHesap = null; ciz(); window.scrollTo(0, 0); }
+
+  document.addEventListener('submit', function (o) {
+    var f = o.target;
+    o.preventDefault();
+    if (!f.dataset.form) return;
+    var veri = {};
+    new FormData(f).forEach(function (d, a) { veri[a] = d; });
+    calistir(f.dataset.form, veri, f.querySelector('button:not([type="button"])')).catch(function () {});
+  });
+
+  document.addEventListener('click', function (o) {
+    var b = o.target.closest('button');
+    if (!b) return;
+    var d = b.dataset;
+    if (d.islem) {
+      if (d.onay && !window.confirm(d.onay)) return;
+      calistir(d.islem, JSON.parse(d.veri), b).catch(function () {});
+    } else if (d.git) git(d.git);
+    else if (d.ogrenci) { D.ogrenciId = d.ogrenci; git('ogrenci'); }
+    else if (d.hafta) { D.hafta = d.hafta; ciz(); }
+    else if ('cikis' in d) cikis();
+    else if ('yenile' in d) ciz();
+  });
+
+  document.addEventListener('change', function (o) {
+    var t = o.target;
+    if (!t.dataset || !t.dataset.tik) return;
+    var yeni = t.checked;
+    t.disabled = true;
+    calistir('programTikle', { id: t.dataset.tik, tamam: yeni }).catch(function () { t.disabled = false; t.checked = !yeni; });
+  });
+
+  if (D.token) cagir('oturum').then(function (b) { D.ben = b; ciz(); }).catch(function (e) {
+    if (e.kod === 'OTURUM') return cikis();
+    cerceve('<section class="kart"><p>' + k(e.message) + '</p><p class="soluk">Sayfayı yenileyip tekrar deneyin.</p></section>');
+  });
+  else ciz();
+})();
+</script>
+</body>
+</html>
