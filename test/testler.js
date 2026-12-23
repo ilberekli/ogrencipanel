@@ -53,6 +53,7 @@ window.TEST = (function () {
   });
   olmaz('Bozuk imza', i(O.slice(0, -3) + 'AAA', 'ogretmenOzet'), 'OTURUM');
   olmaz('Öğrenci kimliğini değiştirme', i(A.replace(a.id, b.id), 'ogrenciPanel'), 'OTURUM');
+  dogru('Bozuk istek hata döndürür', JSON.parse(doPost({ postData: { contents: 'bozuk{' } }).metin).ok === false);
   olmaz('constructor işlem değildir', i(O, 'constructor'));
 
   // Görüşme notu

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Öğrenci Takip Paneli</title>
 <style>
   :root {
@@ -76,6 +77,7 @@
 <div id="uygulama"><main><p class="soluk">Yükleniyor…</p></main></div>
 <div id="duyuru" role="status" aria-live="polite"></div>
 
+<script src="ayar.js"></script>
 <script>
 (function () {
   'use strict';
@@ -100,15 +102,17 @@
 
   function cagir(eylem, veri) {
     return new Promise(function (tamam, olmadi) {
-      google.script.run
-        .withSuccessHandler(function (y) {
+      var adres = window.PANEL_SUNUCU || '';
+      if (!adres) return olmadi(new Error('Panel henüz Google E-Tablolar\'a bağlanmadı.'));
+      // Başlık eklenmez: Apps Script yalnızca ön kontrolsüz (düz metin) istekleri kabul eder.
+      fetch(adres, { method: 'POST', body: JSON.stringify({ token: D.token, eylem: eylem, veri: veri || {} }), credentials: 'omit' })
+        .then(function (r) { return r.json(); })
+        .then(function (y) {
           if (y && y.ok) return tamam(y.veri);
           var e = new Error((y && y.hata) || 'Sunucudan yanıt alınamadı.');
           e.kod = y && y.kod;
           olmadi(e);
-        })
-        .withFailureHandler(function () { olmadi(new Error('Bağlantı kurulamadı. İnternetinizi kontrol edip tekrar deneyin.')); })
-        .api({ token: D.token, eylem: eylem, veri: veri || {} });
+        }, function () { olmadi(new Error('Bağlantı kurulamadı. İnternetinizi kontrol edip tekrar deneyin.')); });
     });
   }
 

@@ -98,14 +98,16 @@ var SAHTE = { sahip: true, gunluk: [], ozellik: {}, onbellek: {}, defter: null }
   var eskiLog = console.log;
   console.log = function (m) { SAHTE.gunluk.push(String(m)); eskiLog.apply(console, arguments); };
 
-  function kosucu(tamam, olmadi) {
-    return {
-      withSuccessHandler: function (f) { return kosucu(f, olmadi); }, withFailureHandler: function (f) { return kosucu(tamam, f); },
-      api: function (i) {
-        i = JSON.stringify(i);
-        setTimeout(function () { var y; try { y = JSON.parse(JSON.stringify(window.api(JSON.parse(i)))); } catch (e) { return olmadi && olmadi(e); } tamam && tamam(y); }, 20);
-      }
-    };
-  }
-  window.google = { script: { run: kosucu() } };
+  window.ContentService = {
+    MimeType: { JSON: 'application/json' },
+    createTextOutput: function (m) { return { metin: m, setMimeType: function () { return this; } }; }
+  };
+  // Ekranların gönderdiği istekler gerçek doPost fonksiyonuna verilir.
+  window.PANEL_SUNUCU = 'https://sunucu.ornek.test/exec';
+  window.fetch = function (adres, secim) {
+    if (adres !== window.PANEL_SUNUCU || secim.method !== 'POST' || secim.headers) return Promise.reject(new Error('Beklenmeyen istek'));
+    return new Promise(function (tamam) {
+      setTimeout(function () { tamam(new Response(window.doPost({ postData: { contents: secim.body } }).metin)); }, 20);
+    });
+  };
 })();

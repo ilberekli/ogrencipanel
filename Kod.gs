@@ -2,7 +2,7 @@
  * Öğrenci Takip Paneli - sunucu tarafı (Google Apps Script)
  *
  * GÜVENLİK KURALI: Sonu "_" ile bitmeyen her fonksiyon tarayıcıdan çağrılabilir.
- * Bu yüzden dışarıya yalnızca doGet, api, kurulum ve ogretmenSifresiSifirla açıktır;
+ * Bu yüzden dışarıya yalnızca doGet, doPost, api, kurulum ve ogretmenSifresiSifirla açıktır;
  * son ikisi sadece betiğin sahibi tarafından çalıştırılabilir.
  */
 
@@ -26,9 +26,14 @@ var TABLOLAR = {
 /* ------------------------------------------------------------------ */
 
 function doGet() {
-  return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('Öğrenci Takip Paneli')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  return ContentService.createTextOutput('Öğrenci Takip Paneli sunucusu çalışıyor.');
+}
+
+/** GitHub Pages'teki ekranların istekleri buraya gelir. */
+function doPost(e) {
+  var istek;
+  try { istek = JSON.parse(e.postData.contents); } catch (hata) { istek = null; }
+  return ContentService.createTextOutput(JSON.stringify(api(istek))).setMimeType(ContentService.MimeType.JSON);
 }
 
 /** Apps Script düzenleyicisinden bir kez çalıştırılır. */
@@ -72,7 +77,7 @@ function ogretmenSifresiSifirla() {
   console.log('Kullanıcı adı: ' + k.kullaniciAdi + '   Yeni geçici şifre: ' + sifre);
 }
 
-/** Tarayıcının kullandığı tek kapı. Yetki kontrolü burada yapılır. */
+/** Bütün isteklerin geçtiği tek kapı. Yetki kontrolü burada yapılır. */
 function api(istek) {
   var kilit = null;
   try {
