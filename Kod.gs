@@ -165,6 +165,8 @@ var EYLEMLER_ = {
   randevuEkle: { rol: 'ogretmen', yaz: true, calistir: randevuEkle_ },
   randevuDurum: { rol: 'ogretmen', yaz: true, calistir: randevuDurum_ },
   haftaKaydet: { rol: 'ogretmen', yaz: true, calistir: haftaKaydet_ },
+  gorevEkle: { rol: 'ogretmen', yaz: true, calistir: gorevEkle_ },
+  gorevSil: { rol: 'ogretmen', yaz: true, calistir: gorevSil_ },
   programEkle: { rol: 'ogretmen', yaz: true, calistir: programEkle_ },
   programSil: { rol: 'ogretmen', yaz: true, calistir: function (v) { sil_('Program', bul_('Program', v.id)); } },
   programKopyala: { rol: 'ogretmen', yaz: true, calistir: programKopyala_ }
@@ -234,14 +236,16 @@ function oturumKullanicisi_(token) {
 function ogrenciPaneli_(ben, hafta) {
   var aralik = programAraligi_(hafta);
   var simdi = simdi_().slice(0, 16);
+  var ayrim = cizelgeAyir_(tablo_('Program').filter(function(p){return p.ogrenciId === ben.id;}));
   return {
     bugun: bugun_(),
     programBas: aralik.bas,
     programBit: aralik.bit,
     profil: profil_(ben.id),
     hedefler: hedefler_(ben.id),
-    program: program_(ben.id, aralik.bas, aralik.bit),
-    bugunProgram: tablo_('Program').filter(function (x) { return x.ogrenciId === ben.id && x.tarih === bugun_(); }).map(programDisa_),
+    program: ayrim.program.filter(function(p){return p.tarih >= aralik.bas && p.tarih <= aralik.bit;}).map(programDisa_),
+    bugunProgram: ayrim.program.filter(function(p){return p.tarih === bugun_();}).map(programDisa_),
+    gorevler: ayrim.gorevler.map(programDisa_),
     randevular: randevular_(ben.id).filter(function (r) { return r.durum === 'planlandi' && r.zaman >= simdi; })
   };
 }
@@ -311,7 +315,7 @@ function ogretmenOzeti_() {
   tablo_('Profiller').forEach(function (p) { profiller[p.id] = p; });
   var hafta = {};
   var gunluk = [];
-  tablo_('Program').forEach(function (p) {
+  cizelgeAyir_(tablo_('Program')).program.forEach(function (p) {
     if (p.tarih >= pazartesi && p.tarih <= pazar) {
       var h = hafta[p.ogrenciId] = hafta[p.ogrenciId] || { toplam: 0, biten: 0 };
       h.toplam++;
@@ -339,6 +343,7 @@ function ogretmenOzeti_() {
 
 function ogrenciDetayi_(k, hafta) {
   var aralik = programAraligi_(hafta);
+  var ayrim = cizelgeAyir_(tablo_('Program').filter(function(p){return p.ogrenciId === k.id;}));
   return {
     bugun: bugun_(),
     programBas: aralik.bas,
@@ -346,7 +351,8 @@ function ogrenciDetayi_(k, hafta) {
     ogrenci: { id: k.id, kullaniciAdi: k.kullaniciAdi, etiket: k.etiket, grup: k.grup, aktif: k.aktif === '1' },
     profil: profil_(k.id),
     hedefler: hedefler_(k.id),
-    program: program_(k.id, aralik.bas, aralik.bit),
+    program: ayrim.program.filter(function(p){return p.tarih >= aralik.bas && p.tarih <= aralik.bit;}).map(programDisa_),
+    gorevler: ayrim.gorevler.map(programDisa_),
     randevular: randevular_(k.id),
     notlar: tablo_('Notlar').filter(function (n) { return n.ogrenciId === k.id; })
       .map(function (n) { return { id: n.id, tarih: n.tarih, metin: n.metin }; })
@@ -518,9 +524,36 @@ function programAraligi_(hafta) {
   return { bas: gunEkle_(p, -28), bit: gunEkle_(p, 34) };
 }
 
+// Eski, saatsiz görevler mevcut satırlarında kalır; yalnızca çizelge hücreleri programa girer.
+var CIZELGE_SAATLER_ = ['09:00–09:40','10:00–10:40','10:50–11:30','11:40–12:20','13:10–13:50','14:00–14:40','14:50–15:30','15:40–16:20','16:30–17:10','17:20–18:00','19:00–20:00','20:00–21:00','21:00–22:00','22:00–23:00','23:00–00:00'];
+function cizelgeSatiriMi_(p) {
+  var i = CIZELGE_SAATLER_.indexOf(p.ders);
+  return i >= 0 && !!p.konu && !p.aciklama && Number(p.sureDk) === (i < 10 ? 40 : 60);
+}
+function cizelgeAyir_(satirlar) {
+  var program = [], gorevler = [], dolu = Object.create(null);
+  satirlar.forEach(function(p) {
+    var anahtar = [p.ogrenciId,p.tarih,p.ders].join('|');
+    if(cizelgeSatiriMi_(p) && !dolu[anahtar]) { dolu[anahtar]=true; program.push(p); }
+    else gorevler.push(p);
+  });
+  return {program:program,gorevler:gorevler};
+}
+function gorevEkle_(v) {
+  var id = ogrenci_(v.ogrenciId).id;
+  ekle_('Program', {id:Utilities.getUuid(),ogrenciId:id,tarih:tarih_(v.tarih,'Gün'),
+    ders:metin_(v.ders,80,'Görev'),konu:'',aciklama:metin_(v.aciklama,500),
+    sureDk:'0',tamamZamani:'',olusturma:simdi_()});
+}
+function gorevSil_(v) {
+  var p = bul_('Program',v.id);
+  var ayrim = cizelgeAyir_(tablo_('Program').filter(function(x){return x.ogrenciId===p.ogrenciId;}));
+  if(!ayrim.gorevler.some(function(g){return g.id===p.id;})) throw hata_('Çizelge kaydı görevler bölümünden silinemez.');
+  sil_('Program',p);
+}
 function program_(ogrenciId, bas, bit) {
-  return tablo_('Program').filter(function (p) {
-    return p.ogrenciId === ogrenciId && p.tarih >= bas && p.tarih <= bit;
+  return cizelgeAyir_(tablo_('Program').filter(function(p){return p.ogrenciId === ogrenciId;})).program.filter(function (p) {
+    return p.tarih >= bas && p.tarih <= bit;
   }).map(programDisa_);
 }
 
@@ -850,11 +883,11 @@ function haftaKaydet_(v) {
   var id = ogrenci_(v.ogrenciId).id, bas = tarih_(v.hafta, 'Hafta'), son = gunEkle_(bas, 6);
   if (pazartesi_(bas) !== bas || !Array.isArray(v.satirlar) || !Array.isArray(v.onceki)) throw hata_('Hafta veya görev listesi geçersiz.');
   var tum = tabloyuOku_('Program');
-  var eski = tum.filter(function(p){return p.ogrenciId === id && p.tarih >= bas && p.tarih <= son;});
+  var eski = cizelgeAyir_(tum.filter(function(p){return p.ogrenciId === id;})).program.filter(function(p){return p.tarih >= bas && p.tarih <= son;});
   function imza(p){return [p.id,p.tarih,p.ders,Number(p.sureDk),p.konu,p.aciklama,p.tamamZamani];}
   if(JSON.stringify(eski.map(imza)) !== JSON.stringify(v.onceki.map(imza)))
     throw hata_('Program değişmiş. Pencereyi kapatıp güncel haftayı kontrol edin.', 'CAKISMA');
-  var once = {}, kalan = {}, yeni = [], zaman = simdi_();
+  var once = {}, kalan = {}, yeni = [], zaman = simdi_(), dolu = Object.create(null);
   eski.forEach(function(p){once[p.id]=p;});
   v.satirlar.forEach(function(x){
     var p = x.id ? once[x.id] : null;
@@ -863,6 +896,9 @@ function haftaKaydet_(v) {
       konu:metin_(x.konu,150),aciklama:metin_(x.aciklama,500),sureDk:String(sayi_(x.sureDk,5,900,'Süre')),
       tamamZamani:p?p.tamamZamani:'',olusturma:p?p.olusturma:zaman};
     if(g.tarih<bas || g.tarih>son || (p && g.tarih!==p.tarih)) throw hata_('Görev seçilen haftada kendi gününde kalmalı.');
+    var anahtar = g.tarih+'|'+g.ders;
+    if(!cizelgeSatiriMi_(g) || dolu[anahtar]) throw hata_('Çizelgede geçersiz veya yinelenen saat.');
+    dolu[anahtar]=true;
     if(p) kalan[p.id]=g; else yeni.push(g);
   });
   var sil=[], degisen=[];
