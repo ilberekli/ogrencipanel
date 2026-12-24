@@ -133,6 +133,20 @@
 @media(max-width:700px){.cizelge{min-width:1150px}.cizelge textarea{font-size:16px}.cizelge th:first-child{width:86px}.planBas p{font-size:12px}}
 .hucre{width:100%;border:0;min-height:36px;background:transparent;cursor:pointer;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;padding:5px}
 .hucre:hover{background:#d4e8ff;box-shadow:inset 0 0 0 2px #3774cd}
+/* Öğrenciye öğretmenle aynı haftalık çizelge, yalnızca tamamlanma kontrolü. */
+main.ogrenci-program{max-width:1460px}
+.ogrenci-cizelge td{height:45px}
+.ogrenci-cizelge td.bitti{background:#ccebd6;color:#14532d}
+.ogrenci-cizelge .ders-hucre{position:relative;padding:0}
+.ogrenci-cizelge .ders-tik{display:block;width:100%;min-height:45px;padding:6px 8px;border:0;border-radius:0;background:transparent;color:inherit;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;cursor:pointer}
+.ogrenci-cizelge .ders-tik::after{content:"";position:absolute;inset:0}
+.ogrenci-cizelge .ders-tik:hover:not(:disabled){box-shadow:inset 0 0 0 2px #37804b}
+.ogrenci-cizelge .ders-tik:focus-visible{outline:2px solid #1761cb;outline-offset:-2px}
+.ogrenci-cizelge .ders-tik:disabled{opacity:1;cursor:default}
+.ogrenci-cizelge .ders-isaret{display:inline;padding:0;font-weight:700;color:#14532d}
+.bugun-gorevler .gorev{border:0;padding:0}
+.bugun-gorevler .gorev input{accent-color:#238344}
+.bugun-gorevler .gorev input:checked+span{color:#14532d}
 </style>
 </head>
 <body>
@@ -247,13 +261,13 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
     if (D.ben && !D.ben.sifreDegismeli && !D.ben.profilEksik) {
       var s = D.ben.rol === 'ogretmen'
         ? [['ana', 'Ana sayfa'], ['teknobil', 'Teknobil Koleji'], ['ozel', 'Özel ders'], ['yonetim', 'Öğrenci yönetimi'], ['ekle', 'Öğrenci ekle'], ['sifre', 'Şifre']]
-        : [['bugun', 'Bugün'], ['program', 'Ders programım'], ['gorevler', 'Görevlerim'], ['hedefler', 'Hedeflerim'], ['profil', 'Bilgilerim'], ['sifre', 'Şifre']];
+        : [['bugun', 'Ana sayfa'], ['program', 'Ders programım'], ['hedefler', 'Hedeflerim'], ['profil', 'Bilgilerim'], ['sifre', 'Şifre']];
       menu = '<nav class="menu"><div class="menu-ic">' + s.map(function (x) {
         return '<button type="button" data-git="' + x[0] + '"' + (D.sayfa === x[0] ? ' aria-current="page"' : '') + '>' + x[1] + '</button>';
       }).join('') + '</div></nav>';
     }
     var html = (D.ben ? '<header class="ust"><div class="ust-ic"><strong>Öğrenci Takip Paneli</strong><span>' + k(D.ben.ad) +
-      '</span><button type="button" data-cikis>Çıkış</button></div></header>' : '') + menu + '<main>' + ic + '</main>';
+      '</span><button type="button" data-cikis>Çıkış</button></div></header>' : '') + menu + '<main' + (D.ben && D.ben.rol === 'ogrenci' && D.sayfa === 'program' ? ' class="ogrenci-program"' : '') + '>' + ic + '</main>';
     if (html === D.sonHtml) return;
     var sayfa = [D.oturumNo, D.sayfa, D.sayfa === 'ogrenci' ? D.ogrenciId : ''].join('|');
     var durum = sayfa === D.sonSayfa ? durumAl(temizForm) : null;
@@ -271,6 +285,8 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
 
   function durumAl(temizForm) {
     var d = { formlar: {}, acik: {}, odak: null, y: window.scrollY };
+    var tablo = kok.querySelector('.ogrenci-program .tabloAlan');
+    if (tablo) d.tablo = {x:tablo.scrollLeft,y:tablo.scrollTop};
     kok.querySelectorAll('form[data-kirli]').forEach(function (f) {
       var ad = formAdi(f);
       if (ad === temizForm) return;
@@ -278,7 +294,9 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
     });
     kok.querySelectorAll('details[data-ac]').forEach(function (x) { d.acik[x.dataset.ac] = x.open; });
     var o = document.activeElement;
-    if (o && kok.contains(o) && (o.name || 'ara' in o.dataset)) {
+    if (o && kok.contains(o) && (o.dataset.dersTik || o.dataset.tik)) {
+      d.odak = {tik:o.dataset.dersTik || o.dataset.tik, ders:!!o.dataset.dersTik};
+    } else if (o && kok.contains(o) && (o.name || 'ara' in o.dataset)) {
       d.odak = { form: o.form ? formAdi(o.form) : '', ad: o.name, bas: null };
       try { d.odak.bas = o.selectionStart; d.odak.son = o.selectionEnd; } catch (e) {}
     }
@@ -298,12 +316,20 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
         if (a && (a.tagName !== 'SELECT' || [].some.call(a.options, function (s) { return s.value === x[1]; }))) a.value = x[1];
       });
     });
-    if (d.odak) {
+    if (d.odak && d.odak.tik) {
+      var secici = d.odak.ders ? '[data-ders-tik]' : '[data-tik]';
+      var tik = [].find.call(kok.querySelectorAll(secici), function (x) { return (x.dataset.dersTik || x.dataset.tik) === d.odak.tik; });
+      if (tik) tik.focus({preventScroll:true});
+    } else if (d.odak) {
       var o = d.odak.form ? formlar[d.odak.form] && formlar[d.odak.form].elements[d.odak.ad] : kok.querySelector('[data-ara]');
       if (o) {
         o.focus({ preventScroll: true });
         if (d.odak.bas != null) try { o.setSelectionRange(d.odak.bas, d.odak.son); } catch (e) {}
       }
+    }
+    if (d.tablo) {
+      var tablo = kok.querySelector('.ogrenci-program .tabloAlan');
+      if(tablo){tablo.scrollLeft=d.tablo.x;tablo.scrollTop=d.tablo.y;}
     }
     window.scrollTo(0, d.y);
   }
@@ -355,7 +381,7 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
 
   function goster(v, temizForm) {
     var ekran = D.ben.rol === 'ogrenci'
-      ? { bugun: bugunEkrani, program: ogrenciProgrami, gorevler: ogrenciGorevleri, hedefler: ogrenciHedefleri, profil: function (x) { return profilFormu(x.profil, false); } }[D.sayfa]
+      ? { bugun: bugunEkrani, program: ogrenciProgrami, hedefler: ogrenciHedefleri, profil: function (x) { return profilFormu(x.profil, false); } }[D.sayfa]
       : { ana: anaSayfa, teknobil: teknobilEkrani, ozel: ozelEkrani, yonetim: yonetimEkrani, ogrenci: detayEkrani }[D.sayfa];
     cerceve(ekran(bellekAdi() === 'ozet' ? v : haftali(v)), temizForm);
   }
@@ -458,28 +484,25 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
   }
 
   function haftaTablosu(v, ogretmen) {
-    var gunler = ogretmen ? "" : GUNLER.map(function (ad, i) {
-      var d = gunEkle(v.hafta, i);
-      var g = v.program.filter(function (p) { return p.tarih === d; }).sort(sirali);
-      return '<div class="gun' + (d === v.bugun ? ' bugun' : '') + '"><h3>' + ad + ' <span class="soluk">' + tarih(d).slice(0, 5) + '</span></h3>' +
-        (g.length ? g.map(function (p) { return gorevSatiri(p, v.bugun, ogretmen); }).join('') : '<p class="soluk">Görev yok</p>') + '</div>';
-    }).join('');
     var biten = v.program.filter(function (p) { return p.tamamZamani; }).length;
     return '<div class="satir"><button type="button" class="dugme kucuk ikinci" data-hafta="' + gunEkle(v.hafta, -7) + '">Önceki hafta</button>' +
       '<strong>' + tarih(v.hafta) + ' - ' + tarih(gunEkle(v.hafta, 6)) + '</strong>' +
       '<button type="button" class="dugme kucuk ikinci" data-hafta="' + gunEkle(v.hafta, 7) + '">Sonraki hafta</button>' +
-      (v.program.length ? '<span class="soluk">' + biten + ' / ' + v.program.length + ' görev tamamlandı</span>' : '') + '</div>' + (ogretmen ? '<div class="tabloAlan">'+cizelge(v,false)+'</div>' : '<div class="hafta">' + gunler + '</div>');
+      (v.program.length ? '<span class="soluk">' + biten + ' / ' + v.program.length + (ogretmen ? ' görev tamamlandı' : ' ders tamamlandı') + '</span>' : '') + '</div>' + '<div class="tabloAlan">'+cizelge(v,false,!ogretmen)+'</div>';
   }
 
   function bugunEkrani(v) {
+    var bugunku = (v.gorevler || []).filter(function(p){return p.tarih === v.bugun;});
     var acik = v.hedefler.filter(function (h) { return h.durum === 'devam' && h.baslangic <= v.bugun; });
     return '<h1>' + gunlu(v.bugun) + '</h1><div class="iki">' +
-      kart('Bugünkü hedeflerim', v.bugunProgram.length ? v.bugunProgram.slice().sort(sirali).map(function (p) { return gorevSatiri(p, v.bugun, false); }).join('') : '<p class="soluk">Bugün için görev yok.</p>') +
+      '<section class="kart bugun-gorevler"><div class="satir"><h2 class="genis">Bugün yapmam gerekenler</h2>' +
+      (bugunku.length ? '<span class="soluk">'+bugunku.filter(function(p){return p.tamamZamani;}).length+' / '+bugunku.length+' tamamlandı</span>' : '') + '</div>'+
+      liste(bugunku,function(p){return gorevSatiri(p,v.bugun,false);},'Bugün için görev yok.')+'</section>' +
       kart('Randevularım', liste(v.randevular, function (r) { return '<strong>' + zaman(r.zaman) + '</strong>' + (r.konu ? '<span class="soluk">' + k(r.konu) + '</span>' : ''); }, 'Planlanmış randevun yok.')) +
       '</div>' + kart('Devam eden hedeflerim', liste(acik, function (h) { return ogrenciHedefi(h, v.bugun); }, 'Devam eden hedefin yok.'));
   }
 
-  function ogrenciProgrami(v) { return '<h1>Ders programım</h1><section class="kart">' + haftaTablosu(v, false) + '</section>'; }
+  function ogrenciProgrami(v) { return '<h1>Ders programım</h1><section class="kart"><p class="soluk">Dersi tamamlayınca kutusuna tıkla. Yeşil kutuya yeniden tıklayarak işareti kaldırabilirsin.</p>' + haftaTablosu(v, false) + '</section>'; }
 
   function gorevSira(v) {
     return (v.gorevler || []).slice().sort(function(a,b){return Number(!!a.tamamZamani)-Number(!!b.tamamZamani) || b.tarih.localeCompare(a.tarih);});
@@ -487,9 +510,6 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
   function ekGorevSatiri(p,v,ogretmen) {
     return '<div class="satir"><span class="soluk genis">'+k(gunlu(p.tarih))+'</span>'+ (p.tamamZamani ? '<span class="rozet">Yapıldı</span>' : '<span class="rozet g">Yapılmadı</span>')+'</div>'+gorevSatiri(p,v.bugun,ogretmen)+
       (ogretmen ? '<div>'+islem('gorevSil',{id:p.id},'Görevi kaldır','sil','Bu görevi kaldırmak istediğinizden emin misiniz?')+'</div>' : '');
-  }
-  function ogrenciGorevleri(v) {
-    return '<h1>Görevlerim</h1>'+kart('Görevler',liste(gorevSira(v),function(p){return ekGorevSatiri(p,v,false);},'Henüz görev verilmedi.'));
   }
   function ogretmenGorevleri(v,oid) {
     return '<section class="kart" id="gorevler"><h2>Görevler</h2><details data-ac="gorevekle"><summary>Görev ekle</summary><form data-form="gorevEkle">'+oid+
@@ -671,13 +691,18 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
     });
     return {h:hucreler,ek:ek};
   }
-  function cizelge(v,yaz){
+  function cizelge(v,yaz,ogrenci){
     var m=izgara(v,v.program);
-    return '<table class="cizelge"><thead><tr><th scope="col">Saat</th>'+GUNLER.map(function(g,j){
+    return '<table class="cizelge'+(ogrenci?' ogrenci-cizelge':'')+'"><thead><tr><th scope="col">Saat</th>'+GUNLER.map(function(g,j){
       return '<th scope="col">'+g+'<small>'+tarih(gunEkle(v.hafta,j)).slice(0,5)+'</small></th>';
     }).join('')+'</tr></thead><tbody>'+m.h.map(function(row,i){
       return '<tr><th scope="row">'+saatler[i]+'</th>'+row.map(function(p,j){
         var done=p&&p.tamamZamani, alan=GUNLER[j]+' '+saatler[i];
+        if(ogrenci){
+          if(!p) return '<td class="'+(i<10&&j<5?'okul':'')+'"></td>';
+          var gelecek=p.tarih>v.bugun;
+          return '<td class="ders-hucre'+(done?' bitti':'')+'"><button type="button" class="ders-tik" data-ders-tik="'+k(p.id)+'" aria-pressed="'+!!done+'" aria-label="'+k(alan+' '+p.konu)+'"'+(gelecek?' disabled title="Dersin günü henüz gelmedi"':'')+'>'+k(p.konu)+(done?' <span class="ders-isaret" aria-hidden="true">✓</span>':'')+'</button></td>';
+        }
         return '<td class="'+(done?'bitti':i<10&&j<5?'okul':'')+'">'+(yaz?
           '<textarea data-i="'+i+'" data-j="'+j+'" data-id="'+k(p&&p.id)+'" maxlength="150" aria-label="'+alan+'" '+(done?'disabled title="Tamamlandı"':'')+'>'+k(p&&p.konu)+'</textarea>':
           '<button type="button" class="hucre" aria-label="'+alan+' '+k(p&&p.konu)+'" data-plan data-konum="'+i+'-'+j+'">'+k(p&&p.konu)+'</button>')+(done?'<small>✓ '+k(done.slice(11,16))+'</small>':'')+'</td>';
@@ -986,7 +1011,9 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
     var b = o.target.closest('button');
     if (!b) return;
     var d = b.dataset;
-    if ('plan' in d || 'pdf' in d || d.atla==='gorev') {
+    if (d.dersTik) {
+      if (D.ben && D.ben.rol==='ogrenci' && !b.disabled) calistir('programTikle',{id:d.dersTik,tamam:b.getAttribute('aria-pressed')!=='true'});
+    } else if ('plan' in d || 'pdf' in d || d.atla==='gorev') {
       if (bekleyen || !eldeki()) return duyur('Kayıtların tamamlanmasını bekleyin.');
       var hafta=haftali(eldeki());
       if ('pdf' in d) pdfYap(hafta,hafta.program); else {
