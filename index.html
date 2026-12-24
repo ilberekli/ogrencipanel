@@ -259,6 +259,47 @@ main.ogrenci-program{max-width:1460px}
  .ogretmen-kabuk .kart{padding:13px}
  .ogretmen-ogrenci-satir{min-height:58px}
 }
+
+/* Öğrenci çalışma alanı, PDRota'nın ortak sol menü tasarımını kullanır. */
+.ogrenci-metrikler{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ogrenci-metrik{display:flex;gap:13px;align-items:flex-start;padding:18px;background:white;border:1px solid var(--t-kenar);border-radius:12px;min-width:0}
+.ogrenci-metrik>.panel-ikon{color:var(--t-mavi);width:23px;height:23px;margin-top:3px}
+.ogrenci-metrik>div{flex:1;min-width:0}
+.ogrenci-metrik span,.ogrenci-metrik small{display:block;color:var(--t-soluk);font-size:.84rem}
+.ogrenci-metrik strong{display:block;font-size:1.85rem;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;margin:4px 0}
+.ogrenci-metrik progress{width:100%;height:8px;border-radius:99px;border:0;overflow:hidden;display:block;margin-top:7px}
+.ogrenci-ana-ikili{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start;gap:16px}
+.ogrenci-bugun .bugun-gorevler .liste>li{padding:0}
+.ogrenci-gorev-satir{display:flex;align-items:center;gap:12px;min-height:61px;padding:12px 0;cursor:pointer}
+.ogrenci-gorev-satir input{width:22px;height:22px;flex:none;margin:0;accent-color:#238344}
+.ogrenci-gorev-satir .ogrenci-gorev-icerik{flex:1;min-width:0;overflow-wrap:anywhere}
+.ogrenci-gorev-satir strong{display:block;font-size:.97rem;font-weight:650}
+.ogrenci-gorev-satir small{display:block;color:var(--t-soluk);font-size:.8rem;font-weight:400;white-space:pre-wrap;overflow-wrap:anywhere}
+.ogrenci-gorev-satir .rozet{font-size:.75rem}
+.ogrenci-gorev-satir:has(input:checked) strong{color:#14532d}
+.ogrenci-gorev-satir .tamam{background:#e4f4eb;color:#1f7455}
+.ogrenci-kabuk .ogrenci-program{max-width:1500px}
+.ogrenci-kabuk .ogrenci-program .tabloAlan{max-height:75vh}
+.ogrenci-kabuk .cizelge th:first-child{width:100px}
+.ogrenci-kabuk .ogrenci-cizelge{min-width:900px}
+.ogrenci-lejant{display:flex;align-items:center;gap:15px;flex-wrap:wrap;color:var(--t-soluk);font-size:.8rem}
+.ogrenci-lejant span{display:flex;align-items:center;gap:6px}
+.ogrenci-lejant i{width:14px;height:14px;border:1px solid #cbd8e9;border-radius:3px;background:#fff}
+.ogrenci-lejant i.tamam{background:#ccebd6}
+.ogrenci-lejant i.okul{background:#d1dbea}
+.ogrenci-kabuk .ogretmen-hesap small{display:block;font-size:12px;color:var(--t-soluk)}
+@media(max-width:1000px){.ogrenci-ana-ikili{grid-template-columns:1fr}}
+@media(max-width:680px){
+ .ogrenci-metrikler{gap:8px}
+ .ogrenci-metrik{gap:8px;padding:12px 10px}
+ .ogrenci-metrik>.panel-ikon{width:18px;height:18px}
+ .ogrenci-metrik span,.ogrenci-metrik small{font-size:.74rem}
+ .ogrenci-metrik strong{font-size:1.45rem}
+ .ogrenci-ana-ikili{gap:13px}
+ .ogrenci-gorev-satir{gap:8px}
+ .ogrenci-gorev-satir .rozet{font-size:.69rem;padding:3px 5px}
+ .ogrenci-kabuk .ogretmen-hesap small{display:none}
+}
 </style>
 </head>
 <body>
@@ -381,6 +422,8 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
     ok:'<path d="m9 18 6-6-6-6"/>',
     ileri:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
     saat:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    hedef:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+    profil:'<circle cx="12" cy="8" r="3"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
     tik:'<path d="m5 12 4 4L19 6"/>'
   };
   function panelIkon(ad){return '<svg class="panel-ikon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+PANEL_IKONLAR[ad]+'</svg>';}
@@ -388,6 +431,12 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
     var liste=[['ana','Ana sayfa','ana'],['teknobil','Teknobil Koleji','okul'],['ozel','Özel ders','ozel'],['yonetim','Öğrenci yönetimi','ogrenci'],['ekle','Öğrenci ekle','ekle']];
     return '<div class="ogretmen-kabuk"><aside class="ogretmen-kenar"><button type="button" class="ogretmen-marka" data-git="ana" aria-label="PDRota ana sayfa"><span>PDR</span>ota<small>Öğretmen paneli</small></button><nav class="ogretmen-menu" aria-label="Öğretmen menüsü"><h2>ÇALIŞMA ALANI</h2>'+
       liste.map(function(x){return '<button type="button" data-git="'+x[0]+'"'+(D.sayfa===x[0]?' aria-current="page"':'')+'>'+panelIkon(x[2])+k(x[1])+'</button>';}).join('')+'</nav><div class="ogretmen-ayar"><button type="button" data-git="sifre"'+(D.sayfa==='sifre'?' aria-current="page"':'')+'>'+panelIkon('ayar')+' Şifre ayarları</button><div class="ogretmen-hesap"><span class="ogretmen-avatar">İ</span><div class="genis"><strong>'+k(D.ben.ad)+'</strong><button type="button" data-cikis>'+panelIkon('cikis')+' Çıkış</button></div></div></div></aside><main class="ogretmen-icerik">'+ic+'</main></div>';
+  }
+  function ogrenciKabuk(ic){
+    var liste=[['bugun','Ana sayfa','ana'],['program','Ders programım','takvim'],['hedefler','Hedeflerim','hedef'],['profil','Bilgilerim','profil']];
+    var ad=D.ben.ad||'Öğrenci', harf=ad.trim().split(/\s+/).slice(0,2).map(function(a){return a.charAt(0).toLocaleUpperCase('tr');}).join('');
+    return '<div class="ogretmen-kabuk ogrenci-kabuk"><aside class="ogretmen-kenar"><button type="button" class="ogretmen-marka" data-git="bugun" aria-label="PDRota ana sayfa"><span>PDR</span>ota<small>Öğrenci paneli</small></button><nav class="ogretmen-menu" aria-label="Öğrenci menüsü"><h2>ÇALIŞMA ALANIM</h2>'+
+      liste.map(function(x){return '<button type="button" data-git="'+x[0]+'"'+(D.sayfa===x[0]?' aria-current="page"':'')+'>'+panelIkon(x[2])+k(x[1])+'</button>';}).join('')+'</nav><div class="ogretmen-ayar"><button type="button" data-git="sifre"'+(D.sayfa==='sifre'?' aria-current="page"':'')+'>'+panelIkon('ayar')+' Şifre ayarları</button><div class="ogretmen-hesap"><span class="ogretmen-avatar">'+k(harf)+'</span><div class="genis"><strong>'+k(ad)+'</strong><small>Öğrenci</small><button type="button" data-cikis>'+panelIkon('cikis')+' Çıkış</button></div></div></div></aside><main class="ogretmen-icerik'+(D.sayfa==='program'?' ogrenci-program':D.sayfa==='bugun'?' ogrenci-bugun':'')+'">'+ic+'</main></div>';
   }
   function cerceve(ic, temizForm) {
     var menu = '';
@@ -401,7 +450,10 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
     }
     var html = (D.ben ? '<header class="ust"><div class="ust-ic"><strong>Öğrenci Takip Paneli</strong><span>' + k(D.ben.ad) +
       '</span><button type="button" data-cikis>Çıkış</button></div></header>' : '') + menu + '<main' + (!D.ben && ic.indexOf('giris-icerik') !== -1 ? ' class="giris-sayfasi"' : D.ben && D.ben.rol === 'ogrenci' && D.sayfa === 'program' ? ' class="ogrenci-program"' : '') + '>' + ic + '</main>';
-    if(D.ben && D.ben.rol==='ogretmen' && !D.ben.sifreDegismeli && !D.ben.profilEksik) html=ogretmenKabuk(ic);
+    if(D.ben && !D.ben.sifreDegismeli && !D.ben.profilEksik){
+      if(D.ben.rol==='ogretmen') html=ogretmenKabuk(ic);
+      else if(D.ben.rol==='ogrenci') html=ogrenciKabuk(ic);
+    }
     if (html === D.sonHtml) return;
     var sayfa = [D.oturumNo, D.sayfa, D.sayfa === 'ogrenci' ? D.ogrenciId : ''].join('|');
     var durum = sayfa === D.sonSayfa ? durumAl(temizForm) : null;
@@ -625,18 +677,34 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
       (v.program.length ? '<span class="soluk">' + biten + ' / ' + v.program.length + (ogretmen ? ' görev tamamlandı' : ' ders tamamlandı') + '</span>' : '') + '</div>' + '<div class="tabloAlan">'+cizelge(v,false,!ogretmen)+'</div>';
   }
 
+  function bugunGorevSatiri(p){
+    return '<label class="ogrenci-gorev-satir"><input type="checkbox" data-tik="'+k(p.id)+'"'+(p.tamamZamani?' checked':'')+'><span class="ogrenci-gorev-icerik"><strong>'+k(p.ders)+'</strong>'+
+      (p.konu?'<small>'+k(p.konu)+'</small>':'')+(p.aciklama?'<small>'+k(p.aciklama)+'</small>':'')+(p.sureDk?'<small>'+sure(p.sureDk)+'</small>':'')+
+      '</span><span class="rozet '+(p.tamamZamani?'tamam':'g')+'">'+(p.bekliyor?'Kaydediliyor…':p.tamamZamani?'Tamamlandı':'Bekliyor')+'</span></label>';
+  }
   function bugunEkrani(v) {
-    var bugunku = (v.gorevler || []).filter(function(p){return p.tarih === v.bugun;});
-    var acik = v.hedefler.filter(function (h) { return h.durum === 'devam' && h.baslangic <= v.bugun; });
-    return '<h1>' + gunlu(v.bugun) + '</h1><div class="iki">' +
-      '<section class="kart bugun-gorevler"><div class="satir"><h2 class="genis">Bugün yapmam gerekenler</h2>' +
-      (bugunku.length ? '<span class="soluk">'+bugunku.filter(function(p){return p.tamamZamani;}).length+' / '+bugunku.length+' tamamlandı</span>' : '') + '</div>'+
-      liste(bugunku,function(p){return gorevSatiri(p,v.bugun,false);},'Bugün için görev yok.')+'</section>' +
-      kart('Randevularım', liste(v.randevular, function (r) { return '<strong>' + zaman(r.zaman) + '</strong>' + (r.konu ? '<span class="soluk">' + k(r.konu) + '</span>' : ''); }, 'Planlanmış randevun yok.')) +
-      '</div>' + kart('Devam eden hedeflerim', liste(acik, function (h) { return ogrenciHedefi(h, v.bugun); }, 'Devam eden hedefin yok.'));
+    var bugunku=(v.gorevler||[]).filter(function(p){return p.tarih===v.bugun;});
+    var acik=v.hedefler.filter(function(h){return h.durum==='devam'&&h.baslangic<=v.bugun;});
+    var biten=bugunku.filter(function(p){return p.tamamZamani;}).length;
+    var dersBiten=v.program.filter(function(p){return p.tamamZamani;}).length;
+    var ad=(v.profil&&v.profil.adSoyad)||(D.ben&&D.ben.ad)||'Öğrenci';
+    var ilkAd=ad.trim().split(/\s+/)[0]||'Öğrenci';
+    function metrik(ikon,bas,sayi,alt,progress){
+      return '<div class="ogrenci-metrik">'+panelIkon(ikon)+'<div><span>'+bas+'</span><strong>'+sayi+'</strong><small>'+alt+'</small>'+progress+'</div></div>';
+    }
+    function randevu(r){
+      var aylar=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+      return '<div class="ogretmen-randevu-satir"><span class="ogretmen-tarih">'+k(r.zaman.slice(8,10))+'<small>'+k(aylar[Number(r.zaman.slice(5,7))-1]||'')+'</small></span><div><strong>'+k(r.konu||'Öğrenci koçu ile görüşme')+'</strong><small>'+k(zaman(r.zaman))+'</small></div></div>';
+    }
+    return '<div class="ogretmen-baslik"><div><span class="soluk">'+k(gunlu(v.bugun))+'</span><h1>Merhaba, '+k(ilkAd)+'!</h1></div><span class="rozet">'+panelIkon('takvim')+' Bugün</span></div>'+
+      '<div class="ogrenci-metrikler">'+metrik('ders','Bugünkü görevler',biten+' / '+bugunku.length,'Tamamlandı','')+
+      metrik('takvim','Haftalık ders ilerlemem',dersBiten+' / '+v.program.length,'Tamamlandı',v.program.length?'<progress aria-label="Haftalık ders ilerlemesi" value="'+dersBiten+'" max="'+v.program.length+'"></progress>':'')+'</div>'+
+      '<div class="ogrenci-ana-ikili"><section class="kart bugun-gorevler"><div class="ogretmen-kart-baslik"><h2>Bugün yapmam gerekenler</h2><span class="rozet g">'+biten+' / '+bugunku.length+'</span></div>'+liste(bugunku,bugunGorevSatiri,'Bugün için görev yok.')+'</section>'+
+      kart('Yaklaşan randevularım',liste(v.randevular,randevu,'Planlanmış randevun yok.'))+'</div>'+
+      '<section class="kart"><div class="ogretmen-kart-baslik"><h2>Devam eden hedeflerim</h2><button type="button" class="bag" data-git="hedefler">Tümünü gör '+panelIkon('ileri')+'</button></div>'+liste(acik,function(h){return ogrenciHedefi(h,v.bugun);},'Devam eden hedefin yok.')+'</section>';
   }
 
-  function ogrenciProgrami(v) { return '<h1>Ders programım</h1><section class="kart"><p class="soluk">Dersi tamamlayınca kutusuna tıkla. Yeşil kutuya yeniden tıklayarak işareti kaldırabilirsin.</p>' + haftaTablosu(v, false) + '</section>'; }
+  function ogrenciProgrami(v) { return '<div class="ogretmen-baslik"><div><span class="soluk">Haftalık çalışma planı</span><h1>Ders programım</h1></div></div><section class="kart"><p class="soluk">Dersi tamamlayınca kutusuna tıkla. Yeşil kutuya yeniden tıklayarak işareti kaldırabilirsin.</p>' + haftaTablosu(v, false) + '<div class="ogrenci-lejant"><span><i class="tamam"></i> Tamamlandı</span><span><i></i> Bekliyor</span><span><i class="okul"></i> Okul saati</span></div></section>'; }
 
   function gorevSira(v) {
     return (v.gorevler || []).slice().sort(function(a,b){return Number(!!a.tamamZamani)-Number(!!b.tamamZamani) || b.tarih.localeCompare(a.tarih);});
