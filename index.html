@@ -300,6 +300,8 @@ main.ogrenci-program{max-width:1460px}
  .ogrenci-gorev-satir .rozet{font-size:.69rem;padding:3px 5px}
  .ogrenci-kabuk .ogretmen-hesap small{display:none}
 }
+  .bugun-gorevler .bugun-alt-baslik{color:var(--t-soluk);font-size:.84rem;font-weight:650;margin-top:3px}
+  .bugun-gorevler .bugun-alt-baslik:not(:first-child){border-bottom:1px solid var(--t-kenar);padding-bottom:5px}
 </style>
 </head>
 <body>
@@ -677,15 +679,20 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
       (v.program.length ? '<span class="soluk">' + biten + ' / ' + v.program.length + (ogretmen ? ' görev tamamlandı' : ' ders tamamlandı') + '</span>' : '') + '</div>' + '<div class="tabloAlan">'+cizelge(v,false,!ogretmen)+'</div>';
   }
 
-  function bugunGorevSatiri(p){
-    return '<label class="ogrenci-gorev-satir"><input type="checkbox" data-tik="'+k(p.id)+'"'+(p.tamamZamani?' checked':'')+'><span class="ogrenci-gorev-icerik"><strong>'+k(p.ders)+'</strong>'+
-      (p.konu?'<small>'+k(p.konu)+'</small>':'')+(p.aciklama?'<small>'+k(p.aciklama)+'</small>':'')+(p.sureDk?'<small>'+sure(p.sureDk)+'</small>':'')+
+  function bugunGorevSatiri(p,cizelgeDersi){
+    return '<label class="ogrenci-gorev-satir"><input type="checkbox" data-tik="'+k(p.id)+'"'+(p.tamamZamani?' checked':'')+'><span class="ogrenci-gorev-icerik"><strong>'+k(cizelgeDersi?(p.konu||p.ders):p.ders)+'</strong>'+
+      (cizelgeDersi?'<small>'+k(p.ders)+'</small>':(p.konu?'<small>'+k(p.konu)+'</small>':''))+(p.aciklama?'<small>'+k(p.aciklama)+'</small>':'')+(p.sureDk?'<small>'+sure(p.sureDk)+'</small>':'')+
       '</span><span class="rozet '+(p.tamamZamani?'tamam':'g')+'">'+(p.bekliyor?'Kaydediliyor…':p.tamamZamani?'Tamamlandı':'Bekliyor')+'</span></label>';
   }
   function bugunEkrani(v) {
     var bugunku=(v.gorevler||[]).filter(function(p){return p.tarih===v.bugun;});
+    var bugunkuDersler=(v.bugunProgram||v.program||[]).filter(function(p){return p.tarih===v.bugun;}).slice().sort(sirali);
+    var gorulen=Object.create(null);
+    bugunkuDersler=bugunkuDersler.filter(function(p){if(gorulen[p.id])return false;gorulen[p.id]=true;return true;});
+    bugunku=bugunku.filter(function(p){if(gorulen[p.id])return false;gorulen[p.id]=true;return true;});
+    var toplamBugun=bugunku.length+bugunkuDersler.length;
     var acik=v.hedefler.filter(function(h){return h.durum==='devam'&&h.baslangic<=v.bugun;});
-    var biten=bugunku.filter(function(p){return p.tamamZamani;}).length;
+    var biten=bugunku.concat(bugunkuDersler).filter(function(p){return p.tamamZamani;}).length;
     var dersBiten=v.program.filter(function(p){return p.tamamZamani;}).length;
     var ad=(v.profil&&v.profil.adSoyad)||(D.ben&&D.ben.ad)||'Öğrenci';
     var ilkAd=ad.trim().split(/\s+/)[0]||'Öğrenci';
@@ -697,9 +704,12 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
       return '<div class="ogretmen-randevu-satir"><span class="ogretmen-tarih">'+k(r.zaman.slice(8,10))+'<small>'+k(aylar[Number(r.zaman.slice(5,7))-1]||'')+'</small></span><div><strong>'+k(r.konu||'Öğrenci koçu ile görüşme')+'</strong><small>'+k(zaman(r.zaman))+'</small></div></div>';
     }
     return '<div class="ogretmen-baslik"><div><span class="soluk">'+k(gunlu(v.bugun))+'</span><h1>Merhaba, '+k(ilkAd)+'!</h1></div><span class="rozet">'+panelIkon('takvim')+' Bugün</span></div>'+
-      '<div class="ogrenci-metrikler">'+metrik('ders','Bugünkü görevler',biten+' / '+bugunku.length,'Tamamlandı','')+
+      '<div class="ogrenci-metrikler">'+metrik('ders','Bugünkü yapılacaklar',biten+' / '+toplamBugun,'Tamamlandı','')+
       metrik('takvim','Haftalık ders ilerlemem',dersBiten+' / '+v.program.length,'Tamamlandı',v.program.length?'<progress aria-label="Haftalık ders ilerlemesi" value="'+dersBiten+'" max="'+v.program.length+'"></progress>':'')+'</div>'+
-      '<div class="ogrenci-ana-ikili"><section class="kart bugun-gorevler"><div class="ogretmen-kart-baslik"><h2>Bugün yapmam gerekenler</h2><span class="rozet g">'+biten+' / '+bugunku.length+'</span></div>'+liste(bugunku,bugunGorevSatiri,'Bugün için görev yok.')+'</section>'+
+      '<div class="ogrenci-ana-ikili"><section class="kart bugun-gorevler"><div class="ogretmen-kart-baslik"><h2>Bugün yapmam gerekenler</h2><span class="rozet g">'+biten+' / '+toplamBugun+'</span></div>'+
+      (bugunkuDersler.length?'<h3 class="bugun-alt-baslik">Ders programım</h3>'+liste(bugunkuDersler,function(p){return bugunGorevSatiri(p,true);},''):'')+
+      (bugunku.length?'<h3 class="bugun-alt-baslik">Diğer görevler</h3>'+liste(bugunku,function(p){return bugunGorevSatiri(p,false);},''):'')+
+      (!toplamBugun?'<p class="soluk">Bugün için ders veya görev yok.</p>':'')+'</section>'+
       kart('Yaklaşan randevularım',liste(v.randevular,randevu,'Planlanmış randevun yok.'))+'</div>'+
       '<section class="kart"><div class="ogretmen-kart-baslik"><h2>Devam eden hedeflerim</h2><button type="button" class="bag" data-git="hedefler">Tümünü gör '+panelIkon('ileri')+'</button></div>'+liste(acik,function(h){return ogrenciHedefi(h,v.bugun);},'Devam eden hedefin yok.')+'</section>';
   }
@@ -979,11 +989,12 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
       }
     }
   };
-  // Sekme gece açık kalırsa Bugün listesini Türkiye saatine göre yenile.
+  // Bugün açıkken öğretmenin yeni çalışmalarını al; gün değişimini Türkiye saatine göre izle.
   function gunKontrol(){
     if(document.hidden||bekleyen||!D.ben||D.ben.rol!=='ogrenci'||D.sayfa!=='bugun'||!C.panel)return;
     var gun=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-    if(C.panel.bugun!==gun){C.zaman.panel=0;D.hafta='';yenile();}
+    if(C.panel.bugun!==gun){C.zaman.panel=0;D.hafta='';}
+    yenile();
   }
   document.addEventListener('visibilitychange',gunKontrol);
   setInterval(gunKontrol,60000);
