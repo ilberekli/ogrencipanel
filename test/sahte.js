@@ -61,7 +61,10 @@ var SAHTE = { sahip: true, gunluk: [], ozellik: {}, onbellek: {}, defter: null }
     getProperty: function (a) { return SAHTE.ozellik[a] || null; }, setProperty: function (a, d) { SAHTE.ozellik[a] = d; }
   }; } };
   window.CacheService = { getScriptCache: function () { return {
-    get: function (a) { return SAHTE.onbellek[a] || null; }, put: function (a, d) { SAHTE.onbellek[a] = d; }, remove: function (a) { delete SAHTE.onbellek[a]; }
+    get: function (a) { return SAHTE.onbellek[a] || null; }, put: function (a, d) { SAHTE.onbellek[a] = d; }, remove: function (a) { delete SAHTE.onbellek[a]; },
+    getAll: function (l) { var o = {}; l.forEach(function (a) { if (a in SAHTE.onbellek) o[a] = SAHTE.onbellek[a]; }); return o; },
+    putAll: function (o) { Object.keys(o).forEach(function (a) { if (new Blob([o[a]]).size > 100000) throw new Error('Önbellek sınırı'); SAHTE.onbellek[a] = o[a]; }); },
+    removeAll: function (l) { l.forEach(function (a) { delete SAHTE.onbellek[a]; }); }
   }; } };
   window.LockService = { getScriptLock: function () { return { tryLock: function () { return true; }, releaseLock: function () {} }; } };
   window.Session = {
@@ -73,7 +76,7 @@ var SAHTE = { sahip: true, gunluk: [], ozellik: {}, onbellek: {}, defter: null }
   Sayfa.prototype = {
     getLastRow: function () { return this.s.length; }, getMaxRows: function () { return this.enFazla; },
     insertRowsAfter: function (n, a) { this.enFazla += a; }, setFrozenRows: function () {},
-    deleteRow: function (n) { this.s.splice(n - 1, 1); },
+    deleteRows: function (n, a) { this.s.splice(n - 1, a); },
     getRange: function (r, c, nr, nc) {
       var t = this;
       return {
@@ -93,7 +96,7 @@ var SAHTE = { sahip: true, gunluk: [], ozellik: {}, onbellek: {}, defter: null }
     insertSheet: function (a) { return this.y[a] = new Sayfa(); }
   };
   SAHTE.defter = new Defter();
-  window.SpreadsheetApp = { getActiveSpreadsheet: function () { return SAHTE.defter; }, openById: function () { return SAHTE.defter; }, flush: function () {} };
+  window.SpreadsheetApp = { getActiveSpreadsheet: function () { return SAHTE.defter; }, openById: function () { SAHTE.acilis = (SAHTE.acilis || 0) + 1; return SAHTE.defter; }, flush: function () {} };
 
   var eskiLog = console.log;
   console.log = function (m) { SAHTE.gunluk.push(String(m)); eskiLog.apply(console, arguments); };
@@ -107,7 +110,8 @@ var SAHTE = { sahip: true, gunluk: [], ozellik: {}, onbellek: {}, defter: null }
   window.fetch = function (adres, secim) {
     if (adres !== window.PANEL_SUNUCU || secim.method !== 'POST' || secim.headers) return Promise.reject(new Error('Beklenmeyen istek'));
     return new Promise(function (tamam) {
-      setTimeout(function () { tamam(new Response(window.doPost({ postData: { contents: secim.body } }).metin)); }, 20);
+      setTimeout(function () { SAHTE.istekler = (SAHTE.istekler || []).concat(JSON.parse(secim.body).eylem);
+        tamam(new Response(SAHTE.bozuk ? 'hata' : window.doPost({ postData: { contents: secim.body } }).metin)); }, SAHTE.gecikme || 20);
     });
   };
 })();

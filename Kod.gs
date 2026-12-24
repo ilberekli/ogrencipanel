@@ -2,7 +2,7 @@
  * Öğrenci Takip Paneli - sunucu tarafı (Google Apps Script)
  *
  * GÜVENLİK KURALI: Sonu "_" ile bitmeyen her fonksiyon tarayıcıdan çağrılabilir.
- * Bu yüzden dışarıya yalnızca doGet, doPost, api, kurulum ve ogretmenSifresiSifirla açıktır;
+ * Bu yüzden dışarıya yalnızca doGet, doPost, api, onEdit, kurulum ve ogretmenSifresiSifirla açıktır;
  * son ikisi sadece betiğin sahibi tarafından çalıştırılabilir.
  */
 
@@ -97,8 +97,16 @@ function api(istek) {
       if (ben.sifreDegismeli === '1' && !eylem.sifresizOlur) throw hata_('Önce şifrenizi değiştirmelisiniz.', 'SIFRE');
     }
     var sonuc = eylem.calistir(istek.veri || {}, ben);
-    if (kilit) SpreadsheetApp.flush();
-    return { ok: true, veri: sonuc === undefined ? null : sonuc };
+    if (kilit) {
+      SpreadsheetApp.flush();
+      onbellegeYaz_(true);
+      kilit.releaseLock();
+      kilit = null;
+    }
+    // Ekranın yeni hali aynı yanıtta döner; tarayıcı ikinci bir istek yapıp beklemez.
+    var gorunum = gorunum_(istek.gorunum, ben || BELLEK_.giren);
+    onbellegeYaz_(false);
+    return { ok: true, veri: sonuc === undefined ? null : sonuc, gorunum: gorunum };
   } catch (e) {
     if (e && e.kullaniciya) return { ok: false, hata: e.message, kod: e.kod || '' };
     console.error(e && e.stack ? e.stack : e);
@@ -106,6 +114,20 @@ function api(istek) {
   } finally {
     if (kilit) kilit.releaseLock();
   }
+}
+
+/** İstenen ekranın verisini hazırlar. Yetki kuralları doğrudan istekle aynıdır. */
+function gorunum_(g, k) {
+  if (!g || !k || k.aktif !== '1' || k.sifreDegismeli === '1') return null;
+  var ad = g.eylem === 'ilk' ? (k.rol === 'ogretmen' ? 'ogretmenOzet' : 'ogrenciPanel') : g.eylem;
+  var e = Object.prototype.hasOwnProperty.call(EYLEMLER_, ad) ? EYLEMLER_[ad] : null;
+  if (!e || e.yaz || e.rol !== k.rol) return null;
+  try { return { eylem: ad, veri: e.calistir(g.veri || {}, k) }; } catch (x) { return null; }
+}
+
+/** Tabloda elle değişiklik yapılırsa bellekteki kopya bırakılır. */
+function onEdit() {
+  CacheService.getScriptCache().removeAll(Object.keys(TABLOLAR).map(onbellekAdi_));
 }
 
 /* ------------------------------------------------------------------ */
@@ -127,7 +149,10 @@ var EYLEMLER_ = {
 
   // Öğretmen
   ogretmenOzet: { rol: 'ogretmen', calistir: ogretmenOzeti_ },
-  ogrenciDetay: { rol: 'ogretmen', calistir: ogrenciDetayi_ },
+  ogrenciDetay: { rol: 'ogretmen', calistir: function (v) { return ogrenciDetayi_(ogrenci_(v.id), v.hafta); } },
+  ogrenciDetaylari: { rol: 'ogretmen', calistir: function () {
+    return ogrenciler_().filter(function (k) { return k.aktif === '1'; }).map(function (k) { return ogrenciDetayi_(k); });
+  } },
   ogrenciEkle: { rol: 'ogretmen', yaz: true, calistir: ogrenciEkle_ },
   ogrenciGuncelle: { rol: 'ogretmen', yaz: true, calistir: ogrenciGuncelle_ },
   ogrenciSifreSifirla: { rol: 'ogretmen', yaz: true, calistir: ogrenciSifreSifirla_ },
@@ -159,6 +184,7 @@ function giris_(v) {
     throw hata_('Kullanıcı adı veya şifre hatalı.');
   }
   onbellek.remove(anahtar);
+  BELLEK_.giren = k;
   return { token: tokenUret_(k), ben: kimlik_(k) };
 }
 
@@ -205,14 +231,15 @@ function oturumKullanicisi_(token) {
 
 /** Öğrencinin gördüğü her şey. Görüşme notları (Notlar) buraya bilerek hiç okunmaz. */
 function ogrenciPaneli_(ben, hafta) {
-  var pazartesi = pazartesi_(hafta || bugun_());
+  var aralik = programAraligi_(hafta);
   var simdi = simdi_().slice(0, 16);
   return {
     bugun: bugun_(),
-    hafta: pazartesi,
+    programBas: aralik.bas,
+    programBit: aralik.bit,
     profil: profil_(ben.id),
     hedefler: hedefler_(ben.id),
-    program: programHaftasi_(ben.id, pazartesi),
+    program: program_(ben.id, aralik.bas, aralik.bit),
     bugunProgram: tablo_('Program').filter(function (x) { return x.ogrenciId === ben.id && x.tarih === bugun_(); }).map(programDisa_),
     randevular: randevular_(ben.id).filter(function (r) { return r.durum === 'planlandi' && r.zaman >= simdi; })
   };
@@ -309,16 +336,16 @@ function ogretmenOzeti_() {
   };
 }
 
-function ogrenciDetayi_(v) {
-  var k = ogrenci_(v.id);
-  var pazartesi = pazartesi_(v.hafta || bugun_());
+function ogrenciDetayi_(k, hafta) {
+  var aralik = programAraligi_(hafta);
   return {
     bugun: bugun_(),
-    hafta: pazartesi,
+    programBas: aralik.bas,
+    programBit: aralik.bit,
     ogrenci: { id: k.id, kullaniciAdi: k.kullaniciAdi, etiket: k.etiket, grup: k.grup, aktif: k.aktif === '1' },
     profil: profil_(k.id),
     hedefler: hedefler_(k.id),
-    program: programHaftasi_(k.id, pazartesi),
+    program: program_(k.id, aralik.bas, aralik.bit),
     randevular: randevular_(k.id),
     notlar: tablo_('Notlar').filter(function (n) { return n.ogrenciId === k.id; })
       .map(function (n) { return { id: n.id, tarih: n.tarih, metin: n.metin }; })
@@ -399,10 +426,7 @@ function hedefSureDegistir_(v) {
 
 function hedefSil_(v) {
   var h = bul_('Hedefler', v.id);
-  // Alttan yukarı silinir ki satır numaraları kaymasın.
-  tablo_('Ilerlemeler').filter(function (i) { return i.hedefId === h.id; })
-    .sort(function (a, b) { return b._satir - a._satir; })
-    .forEach(function (i) { sil_('Ilerlemeler', i); });
+  silCok_('Ilerlemeler', tablo_('Ilerlemeler').filter(function (i) { return i.hedefId === h.id; }));
   sil_('Hedefler', h);
 }
 
@@ -435,12 +459,12 @@ function programKopyala_(v) {
   var kaynak = programHaftasi_(k.id, bu);
   if (!kaynak.length) throw hata_('Bu haftada kopyalanacak görev yok.');
   if (programHaftasi_(k.id, sonraki).length) throw hata_('Sonraki haftada zaten görev var. Üzerine kopyalanmadı.');
-  kaynak.forEach(function (p) {
-    ekle_('Program', {
+  ekleCok_('Program', kaynak.map(function (p) {
+    return {
       id: Utilities.getUuid(), ogrenciId: k.id, tarih: gunEkle_(p.tarih, 7), ders: p.ders, sureDk: p.sureDk,
       konu: p.konu, aciklama: p.aciklama, tamamZamani: '', olusturma: simdi_()
-    });
-  });
+    };
+  }));
   return { hafta: sonraki };
 }
 
@@ -487,11 +511,20 @@ function toplam_(hedefId) {
     .reduce(function (t, i) { return t + Number(i.miktar); }, 0);
 }
 
-function programHaftasi_(ogrenciId, pazartesi) {
-  var pazar = gunEkle_(pazartesi, 6);
+/** Haftalar arasında beklemeden gezilsin diye istenen haftanın 4 hafta öncesi ve sonrası da gönderilir. */
+function programAraligi_(hafta) {
+  var p = pazartesi_(hafta || bugun_());
+  return { bas: gunEkle_(p, -28), bit: gunEkle_(p, 34) };
+}
+
+function program_(ogrenciId, bas, bit) {
   return tablo_('Program').filter(function (p) {
-    return p.ogrenciId === ogrenciId && p.tarih >= pazartesi && p.tarih <= pazar;
+    return p.ogrenciId === ogrenciId && p.tarih >= bas && p.tarih <= bit;
   }).map(programDisa_);
+}
+
+function programHaftasi_(ogrenciId, pazartesi) {
+  return program_(ogrenciId, pazartesi, gunEkle_(pazartesi, 6));
 }
 
 function programDisa_(p) {
@@ -521,6 +554,13 @@ function sayfa_(ad) {
 
 function tablo_(ad) {
   if (BELLEK_[ad]) return BELLEK_[ad];
+  var hazir = onbellektenOku_(ad);
+  if (hazir) return BELLEK_[ad] = hazir;
+  isaretle_('okunan', ad);
+  return tabloyuOku_(ad);
+}
+
+function tabloyuOku_(ad) {
   var sayfa = sayfa_(ad);
   var son = sayfa.getLastRow();
   var sutunlar = TABLOLAR[ad];
@@ -544,32 +584,138 @@ function yazilan_(d) {
   return /^[=+\-@'\s]/.test(d) ? ' ' + d : d;
 }
 
-function satirYaz_(ad, satirNo, o) {
-  sayfa_(ad).getRange(satirNo, 1, 1, TABLOLAR[ad].length).setNumberFormat('@')
-    .setValues([TABLOLAR[ad].map(function (s) { return yazilan_(o[s]); })]);
+function satirlariYaz_(ad, satirNo, kayitlar) {
+  kirlet_(ad);
+  sayfa_(ad).getRange(satirNo, 1, kayitlar.length, TABLOLAR[ad].length).setNumberFormat('@')
+    .setValues(kayitlar.map(function (o) { return TABLOLAR[ad].map(function (s) { return yazilan_(o[s]); }); }));
 }
 
-function ekle_(ad, o) {
+function ekle_(ad, o) { return ekleCok_(ad, [o])[0]; }
+
+function ekleCok_(ad, kayitlar) {
+  if (!kayitlar.length) return [];
   var liste = tablo_(ad);
   var sayfa = sayfa_(ad);
   var satirNo = sayfa.getLastRow() + 1;
-  if (satirNo > sayfa.getMaxRows()) sayfa.insertRowsAfter(sayfa.getMaxRows(), 200);
-  var yeni = { _satir: satirNo };
-  TABLOLAR[ad].forEach(function (s) { yeni[s] = o[s] == null ? '' : String(o[s]); });
-  satirYaz_(ad, satirNo, yeni);
-  liste.push(yeni);
-  return yeni;
+  if (satirNo + kayitlar.length - 1 > sayfa.getMaxRows()) sayfa.insertRowsAfter(sayfa.getMaxRows(), 200 + kayitlar.length);
+  var yeniler = kayitlar.map(function (o, i) {
+    var yeni = { _satir: satirNo + i };
+    TABLOLAR[ad].forEach(function (s) { yeni[s] = o[s] == null ? '' : String(o[s]); });
+    return yeni;
+  });
+  satirlariYaz_(ad, satirNo, yeniler);
+  yeniler.forEach(function (y) { liste.push(y); });
+  return yeniler;
+}
+
+function satirdakiId_(ad, satirNo) {
+  // Satır silindiyse numara tablonun dışında kalabilir; o zaman okuma hata verir.
+  try { return String(sayfa_(ad).getRange(satirNo, 1, 1, 1).getValues()[0][0]); } catch (e) { return ''; }
 }
 
 function guncelle_(ad, kayit, degisiklik) {
+  // Tabloda elle satır silinmiş olabilir: yazmadan önce satırın hâlâ bu kayda ait olduğuna bakılır.
+  if (satirdakiId_(ad, kayit._satir) !== kayit.id) {
+    var taze = tabloyuOku_(ad);
+    var sira = taze.map(function (x) { return x.id; }).indexOf(kayit.id);
+    if (sira < 0) { kirlet_(ad); throw hata_('Kayıt bulunamadı.'); }
+    Object.assign(kayit, taze[sira]);
+    taze[sira] = kayit;
+  }
   Object.keys(degisiklik).forEach(function (s) { kayit[s] = String(degisiklik[s]); });
-  satirYaz_(ad, kayit._satir, kayit);
+  satirlariYaz_(ad, kayit._satir, [kayit]);
 }
 
-function sil_(ad, kayit) {
-  sayfa_(ad).deleteRow(kayit._satir);
-  BELLEK_[ad] = tablo_(ad).filter(function (x) { return x !== kayit; });
-  BELLEK_[ad].forEach(function (x) { if (x._satir > kayit._satir) x._satir--; });
+function sil_(ad, kayit) { silCok_(ad, [kayit]); }
+
+function silCok_(ad, kayitlar) {
+  if (!kayitlar.length) return;
+  var sayfa = sayfa_(ad);
+  var silinecek = {};
+  kayitlar.forEach(function (x) { silinecek[x.id] = true; });
+  // Satır numaraları tablodan taze okunur; alttan yukarı silinir ki kaymasın.
+  var idler = sayfa.getRange(2, 1, sayfa.getLastRow() - 1, 1).getValues();
+  kirlet_(ad);
+  for (var i = idler.length - 1; i >= 0; i--) {
+    if (!silinecek[idler[i][0]]) continue;
+    var son = i;
+    while (i > 0 && silinecek[idler[i - 1][0]]) i--;
+    sayfa.deleteRows(i + 2, son - i + 1);
+  }
+  var satirlar = {};
+  idler.filter(function (x) { return !silinecek[x[0]]; }).forEach(function (x, n) { satirlar[x[0]] = n + 2; });
+  BELLEK_[ad] = tablo_(ad).filter(function (x) { return satirlar[x.id]; });
+  BELLEK_[ad].forEach(function (x) { x._satir = satirlar[x.id]; });
+}
+
+/* --- Tabloların hızlı kopyası (E-Tabloyu her istekte açmamak için) --- */
+
+var PARCA = 30000;
+
+function onbellekAdi_(ad) { return 't_' + ad; }
+
+function isaretle_(tur, ad) { (BELLEK_[tur] = BELLEK_[tur] || {})[ad] = true; }
+
+/** Tabloya yazmadan hemen önce kopya silinir; yarım kalan bir işlem eski veri bırakmaz. */
+function kirlet_(ad) {
+  if (BELLEK_.kirli && BELLEK_.kirli[ad]) return;
+  CacheService.getScriptCache().remove(onbellekAdi_(ad));
+  isaretle_('kirli', ad);
+}
+
+function onbellektenOku_(ad) {
+  if (BELLEK_.kirli && BELLEK_.kirli[ad]) return null;
+  var onbellek = CacheService.getScriptCache();
+  if (!BELLEK_.kopyalar) BELLEK_.kopyalar = onbellek.getAll(Object.keys(TABLOLAR).map(onbellekAdi_));
+  var bas = BELLEK_.kopyalar[onbellekAdi_(ad)];
+  if (!bas) return null;
+  try {
+    if (bas.charAt(0) === '#') {
+      var b = bas.split('#');
+      var adlar = [];
+      for (var i = 0; i < Number(b[2]); i++) adlar.push(onbellekAdi_(ad) + '_' + b[1] + '_' + i);
+      var parcalar = onbellek.getAll(adlar);
+      if (adlar.some(function (a) { return !parcalar[a]; })) return null;
+      bas = adlar.map(function (a) { return parcalar[a]; }).join('');
+    }
+    return JSON.parse(bas).map(function (satir) {
+      var o = { _satir: satir[0] };
+      TABLOLAR[ad].forEach(function (s, j) { o[s] = satir[j + 1]; });
+      return o;
+    });
+  } catch (e) { return null; }
+}
+
+/** Kopyalar yalnızca kilit altında yazılır; okuyan biri, o sırada yazılmış yeni veriyi eskisiyle ezemez. */
+function onbellegeYaz_(kilitli) {
+  var adlar = Object.keys(Object.assign({}, BELLEK_.okunan, kilitli ? BELLEK_.kirli : {}));
+  BELLEK_.okunan = {};
+  if (!adlar.length) return;
+  var onbellek = CacheService.getScriptCache();
+  var kilit = null;
+  try {
+    if (!kilitli) {
+      kilit = LockService.getScriptLock();
+      if (!kilit.tryLock(1)) { kilit = null; return; }
+      var var_ = onbellek.getAll(adlar.map(onbellekAdi_));
+      adlar = adlar.filter(function (ad) { return !var_[onbellekAdi_(ad)]; });
+    }
+    var yaz = {};
+    adlar.forEach(function (ad) {
+      var m = JSON.stringify(BELLEK_[ad].map(function (o) { return [o._satir].concat(TABLOLAR[ad].map(function (s) { return o[s]; })); }));
+      if (m.length <= PARCA) { yaz[onbellekAdi_(ad)] = m; return; }
+      var damga = Utilities.getUuid();
+      var n = Math.ceil(m.length / PARCA);
+      if (n > 60) return;
+      for (var i = 0; i < n; i++) yaz[onbellekAdi_(ad) + '_' + damga + '_' + i] = m.substr(i * PARCA, PARCA);
+      yaz[onbellekAdi_(ad)] = '#' + damga + '#' + n;
+    });
+    if (Object.keys(yaz).length) onbellek.putAll(yaz, 1200);
+  } catch (e) {
+    console.error(e);
+  } finally {
+    if (kilit) kilit.releaseLock();
+  }
 }
 
 function bul_(ad, id) {

@@ -108,7 +108,7 @@ window.TEST = (function () {
   dogru('Tik saati sunucudan gelir', g.tamamZamani.slice(0, 16) === simdi_().slice(0, 16) || g.tamamZamani.slice(0, 10) === bugun);
   olmaz('Başkasının görevi tiklenemez', i(B, 'programTikle', { id: g.id, tamam: true }));
   var kop = olur('Hafta kopyalanır', i(O, 'programKopyala', { ogrenciId: a.id, hafta: paz }));
-  var kp = i(O, 'ogrenciDetay', { id: a.id, hafta: kop.hafta }).veri.program;
+  var kp = i(O, 'ogrenciDetay', { id: a.id }).veri.program.filter(function (p) { return p.tarih >= kop.hafta; });
   dogru('Kopyada tik yok', kp.length === 2 && kp.every(function (p) { return !p.tamamZamani; }));
   olmaz('İkinci kez kopyalanmaz', i(O, 'programKopyala', { ogrenciId: a.id, hafta: paz }));
   olmaz('Gelecek görev tiklenemez', i(A, 'programTikle', { id: kp[1].id, tamam: true }));
@@ -157,6 +157,47 @@ window.TEST = (function () {
   var c = olur('Öğrenci C', i(O, 'ogrenciEkle', { kullaniciAdi: 'cem', etiket: 'Cem', grup: 'ozel' }));
   olur('Bilgisi olmayan öğrencinin adı değişir', i(O, 'ogrenciGuncelle', { id: c.id, kullaniciAdi: 'cem', adSoyad: 'Cem Test', grup: 'ozel', aktif: '1', okul: '', sinif: '', hedef: '', baslangicTarihi: '' }));
   dogru('Bilgileri yine öğrenciye sorulur', kisi(c.id).ad === 'Cem Test' && !kisi(c.id).profilVar);
+
+  // Hız: hızlı kopya ve tek yanıtta ekran
+  i(O, 'ogretmenOzet'); i(O, 'ogrenciDetaylari');
+  var acilis = SAHTE.acilis;
+  i(O, 'ogretmenOzet'); i(O, 'ogrenciDetay', { id: a.id }); i(A, 'oturum');
+  dogru('Okurken E-Tablo açılmaz', SAHTE.acilis === acilis);
+  function gor(token, eylem, veri, g) { return JSON.parse(JSON.stringify(api({ token: token, eylem: eylem, veri: veri, gorunum: g }))); }
+  var y = gor(O, 'notEkle', { ogrenciId: a.id, tarih: bugun, metin: 'GIZLI-IKI' }, { eylem: 'ogrenciDetay', veri: { id: a.id } });
+  dogru('Kayıtla birlikte yeni ekran döner', y.ok && y.gorunum.veri.notlar.some(function (n) { return n.metin === 'GIZLI-IKI'; }));
+  dogru('Sonraki okuma da günceldir', i(O, 'ogrenciDetay', { id: a.id }).veri.notlar.length === 2);
+  A = i('', 'giris', { kullaniciAdi: 'ali.test', sifre: 'test-ali-12345' }).veri.token;
+  ['ogrenciDetay', 'ogrenciDetaylari', 'ogretmenOzet', 'notEkle', 'constructor'].forEach(function (e) {
+    var t = gor(A, 'oturum', {}, { eylem: e, veri: { id: a.id, ogrenciId: a.id, tarih: bugun, metin: 'x' } });
+    dogru('Öğrenci ekran isteğiyle öğretmen verisi alamaz: ' + e, t.ok && t.gorunum === null);
+  });
+  dogru('Öğrencinin ilk ekranında not yok', JSON.stringify(gor(A, 'oturum', {}, { eylem: 'ilk' })).indexOf('GIZLI') < 0);
+  dogru('Oturumsuz ekran verilmez', !gor('', 'ogretmenOzet', {}, { eylem: 'ilk' }).gorunum);
+  var gg = gor('', 'giris', { kullaniciAdi: 'ogretmen', sifre: 'test-ogretmen-1' }, { eylem: 'ilk' });
+  dogru('Girişle birlikte ilk ekran gelir', gg.gorunum.eylem === 'ogretmenOzet');
+  dogru('Şifre değiştirmeden ekran gelmez', gor('', 'giris', { kullaniciAdi: 'cem', sifre: c.sifre }, { eylem: 'ilk' }).gorunum === null);
+  dogru('Toplu detay yalnızca aktif öğrenciler', i(O, 'ogrenciDetaylari').veri.length === 3);
+
+  // Tabloda elle satır silinince yanlış satıra yazılmaz (hızlı kopya eski kalsa bile)
+  olur('n', i(O, 'notEkle', { ogrenciId: a.id, tarih: bugun, metin: 'UCUNCU' }));
+  var NS = SAHTE.defter.y.Notlar.s, uc = NS[NS.length - 1][0], ikiId = NS[NS.length - 2][0];
+  NS.splice(1, 1);
+  olur('Kayan satır bulunur', i(O, 'notGuncelle', { id: uc, tarih: bugun, metin: 'UCUNCU-YENI' }));
+  dogru('Doğru satır değişti', NS.length === 3 && NS[1][0] === ikiId && NS[1][3] === 'GIZLI-IKI' && NS[2][3] === 'UCUNCU-YENI');
+  NS.splice(1, 1);
+  olur('Kayan satır silinir', i(O, 'notSil', { id: uc }));
+  dogru('Yalnızca o satır silindi', NS.length === 1);
+  onEdit();
+  dogru('Elle düzenlemeden sonra taze okunur', i(O, 'ogrenciDetay', { id: a.id }).veri.notlar.length === 0);
+
+  // Büyük tablo parçalı saklanır
+  for (n = 0; n < 12; n++) i(O, 'notEkle', { ogrenciId: a.id, tarih: bugun, metin: new Array(9000).join('ş') + n });
+  acilis = SAHTE.acilis;
+  dogru('Büyük tablo parçalı okunur', i(O, 'ogrenciDetay', { id: a.id }).veri.notlar.length === 12 && SAHTE.acilis === acilis && SAHTE.onbellek.t_Notlar.charAt(0) === '#');
+  tablo_('Notlar').slice().forEach(function (x) { i(O, 'notSil', { id: x.id }); });
+  BELLEK_ = {};
+  olur('n', i(O, 'notEkle', { ogrenciId: a.id, tarih: bugun, metin: 'GIZLI-NOT-123' }));
 
   return { gecen: gecen, kalan: kalan };
 })();
