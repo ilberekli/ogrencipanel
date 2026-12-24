@@ -164,6 +164,7 @@ var EYLEMLER_ = {
   hedefSil: { rol: 'ogretmen', yaz: true, calistir: hedefSil_ },
   randevuEkle: { rol: 'ogretmen', yaz: true, calistir: randevuEkle_ },
   randevuDurum: { rol: 'ogretmen', yaz: true, calistir: randevuDurum_ },
+  haftaKaydet: { rol: 'ogretmen', yaz: true, calistir: haftaKaydet_ },
   programEkle: { rol: 'ogretmen', yaz: true, calistir: programEkle_ },
   programSil: { rol: 'ogretmen', yaz: true, calistir: function (v) { sil_('Program', bul_('Program', v.id)); } },
   programKopyala: { rol: 'ogretmen', yaz: true, calistir: programKopyala_ }
@@ -843,4 +844,37 @@ function gunEkle_(d, n) {
 function pazartesi_(d) {
   d = tarih_(d, 'Hafta');
   return gunEkle_(d, -((new Date(d + 'T00:00:00Z').getUTCDay() + 6) % 7));
+}
+
+function haftaKaydet_(v) {
+  var id = ogrenci_(v.ogrenciId).id, bas = tarih_(v.hafta, 'Hafta'), son = gunEkle_(bas, 6);
+  if (pazartesi_(bas) !== bas || !Array.isArray(v.satirlar) || !Array.isArray(v.onceki)) throw hata_('Hafta veya görev listesi geçersiz.');
+  var tum = tabloyuOku_('Program');
+  var eski = tum.filter(function(p){return p.ogrenciId === id && p.tarih >= bas && p.tarih <= son;});
+  function imza(p){return [p.id,p.tarih,p.ders,Number(p.sureDk),p.konu,p.aciklama,p.tamamZamani];}
+  if(JSON.stringify(eski.map(imza)) !== JSON.stringify(v.onceki.map(imza)))
+    throw hata_('Program değişmiş. Pencereyi kapatıp güncel haftayı kontrol edin.', 'CAKISMA');
+  var once = {}, kalan = {}, yeni = [], zaman = simdi_();
+  eski.forEach(function(p){once[p.id]=p;});
+  v.satirlar.forEach(function(x){
+    var p = x.id ? once[x.id] : null;
+    if(x.id && (!Object.prototype.hasOwnProperty.call(once,x.id) || kalan[x.id])) throw hata_('Görev eşleşmedi.');
+    var g = {id:p?p.id:Utilities.getUuid(),ogrenciId:id,tarih:tarih_(x.tarih,'Gün'),ders:metin_(x.ders,80,'Ders'),
+      konu:metin_(x.konu,150),aciklama:metin_(x.aciklama,500),sureDk:String(sayi_(x.sureDk,5,900,'Süre')),
+      tamamZamani:p?p.tamamZamani:'',olusturma:p?p.olusturma:zaman};
+    if(g.tarih<bas || g.tarih>son || (p && g.tarih!==p.tarih)) throw hata_('Görev seçilen haftada kendi gününde kalmalı.');
+    if(p) kalan[p.id]=g; else yeni.push(g);
+  });
+  var sil=[], degisen=[];
+  eski.forEach(function(p){
+    var g=kalan[p.id];
+    if(g && JSON.stringify(imza(g))===JSON.stringify(imza(p))) return;
+    if(p.tamamZamani) throw hata_('Tamamlanmış görev değiştirilemez.');
+    if(!g) sil.push(p); else degisen.push([p,g]);
+  });
+  // Doğrulama bittikten sonra yeni haftanın tüm görevlerini tek blokta yaz.
+  ekleCok_('Program',yeni);
+  degisen.forEach(function(c){Object.assign(c[0],c[1]);satirlariYaz_('Program',c[0]._satir,[c[0]]);});
+  silCok_('Program',sil);
+  return {hafta:bas,adet:v.satirlar.length};
 }
