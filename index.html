@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Öğrenci Takip Paneli</title>
+<title>PDRota | Öğrenci Takip Paneli</title>
 <style>
   :root {
     --zemin: #f3f7ff; --kart: #ffffff; --yazi: #122e55; --soluk: #516884; --cizgi: #d6e2f4;
@@ -147,6 +147,34 @@ main.ogrenci-program{max-width:1460px}
 .bugun-gorevler .gorev{border:0;padding:0}
 .bugun-gorevler .gorev input{accent-color:#238344}
 .bugun-gorevler .gorev input:checked+span{color:#14532d}
+
+  /* Yalnızca oturum açılmadan önce görünen kurumsal giriş ekranı. */
+  main.giris-sayfasi {
+    min-height:100vh;min-height:100dvh;max-width:none;padding:clamp(24px,5vw,56px) 20px;
+    display:grid;place-items:center;
+    background:radial-gradient(ellipse at 50% 0%, #d9e9ff 0%, transparent 66%),linear-gradient(145deg,#f3f7ff 0%,#e9f0fb 100%);
+  }
+  .giris-icerik { width:min(100%,620px);display:grid;justify-items:center;gap:28px;text-align:center; }
+  .giris-marka { display:grid;gap:10px;justify-items:center; }
+  .giris-marka h1 { color:#12366e;font-size:clamp(3rem,8vw,4.85rem);line-height:1.04;letter-spacing:-.065em;font-weight:800; }
+  .giris-marka h1 span{color:#2466c4}
+  .giris-marka .marka-alan{font-size:clamp(1.05rem,2vw,1.32rem);font-weight:650;color:#243e60;}
+  .giris-marka p { font-size:clamp(1rem,2vw,1.2rem);color:#4a6281;line-height:1.5; }
+  .giris-marka::before { content:"";width:48px;height:4px;background:#2466c4;border-radius:999px;margin-bottom:5px; }
+  .giris-kart { width:min(100%,440px);padding:clamp(22px,5vw,34px);border:1px solid #d5e2f5;border-radius:20px;background:#fff;box-shadow:0 18px 65px #12366e14;gap:20px;text-align:left; }
+  .giris-kart h2 { text-align:center;font-size:1.22rem;color:#173964; }
+  .giris-kart form { gap:16px; }
+  .giris-kart label { gap:7px;color:#243e60; }
+  .giris-kart input { min-height:48px;border-color:#b9cbe2;background:#fcfdff;border-radius:10px; }
+  .giris-kart input:focus { outline:2px solid #7ba8ec;outline-offset:1px;border-color:#2466c4; }
+  .giris-kart .dugme { min-height:49px;margin-top:4px;background:#145bc6;border-radius:10px; }
+  .giris-kart .dugme:hover:not(:disabled) { background:#104ba7; }
+  .giris-kart .soluk { text-align:center;line-height:1.5; }
+  @media(max-width:420px) {
+    main.giris-sayfasi{padding:24px 16px}
+    .giris-icerik{gap:22px}
+    .giris-kart{padding:22px 20px;border-radius:16px}
+  }
 </style>
 </head>
 <body>
@@ -267,7 +295,7 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
       }).join('') + '</div></nav>';
     }
     var html = (D.ben ? '<header class="ust"><div class="ust-ic"><strong>Öğrenci Takip Paneli</strong><span>' + k(D.ben.ad) +
-      '</span><button type="button" data-cikis>Çıkış</button></div></header>' : '') + menu + '<main' + (D.ben && D.ben.rol === 'ogrenci' && D.sayfa === 'program' ? ' class="ogrenci-program"' : '') + '>' + ic + '</main>';
+      '</span><button type="button" data-cikis>Çıkış</button></div></header>' : '') + menu + '<main' + (!D.ben && ic.indexOf('giris-icerik') !== -1 ? ' class="giris-sayfasi"' : D.ben && D.ben.rol === 'ogrenci' && D.sayfa === 'program' ? ' class="ogrenci-program"' : '') + '>' + ic + '</main>';
     if (html === D.sonHtml) return;
     var sayfa = [D.oturumNo, D.sayfa, D.sayfa === 'ogrenci' ? D.ogrenciId : ''].join('|');
     var durum = sayfa === D.sonSayfa ? durumAl(temizForm) : null;
@@ -442,10 +470,10 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
   /* ---------- Giriş, şifre, profil ---------- */
 
   function girisEkrani() {
-    return '<section class="kart dar"><h1>Öğrenci Takip Paneli</h1><form data-form="giris">' +
+    return '<div class="giris-icerik"><header class="giris-marka"><h1>PDR<span>ota</span></h1><p class="marka-alan">Psikolojik Danışmanlık ve Öğrenci Koçluğu</p><p>Kendini keşfet, rotanı belirle.</p></header><section class="kart giris-kart"><h2>Öğrenci ve öğretmen girişi</h2><form data-form="giris">' +
       alan('kullaniciAdi', 'Kullanıcı adı', 'required autocomplete="username" autocapitalize="none" spellcheck="false"') +
       alan('sifre', 'Şifre', 'type="password" required autocomplete="current-password"') +
-      '<button class="dugme">Giriş yap</button></form><p class="soluk">Hesabınız yoksa veya şifrenizi unuttuysanız öğretmeninize yazın.</p></section>';
+      '<button class="dugme">Giriş yap</button></form><p class="soluk">Hesabınız yoksa veya şifrenizi unuttuysanız öğretmeninize yazın.</p></section></div>';
   }
 
   function sifreEkrani(zorunlu) {
