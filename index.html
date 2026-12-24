@@ -175,6 +175,90 @@ main.ogrenci-program{max-width:1460px}
     .giris-icerik{gap:22px}
     .giris-kart{padding:22px 20px;border-radius:16px}
   }
+
+/* Kurumsal öğretmen çalışma alanı – öğrenci ekranından bağımsız. */
+.ogretmen-kabuk{--t-bg:#f3f6fa;--t-yazi:#172b46;--t-soluk:#64748a;--t-kenar:#dfe6ef;--t-mavi:#1658aa;--t-acik:#eaf2fe;display:grid;grid-template-columns:225px minmax(0,1fr);min-height:100vh;min-height:100dvh;background:var(--t-bg);color:var(--t-yazi)}
+.ogretmen-kenar{background:#fff;border-right:1px solid var(--t-kenar);padding:27px 14px 16px;position:sticky;top:0;height:100vh;height:100dvh;overflow:auto;display:flex;flex-direction:column;gap:27px}
+.ogretmen-marka{display:block;padding:3px 12px 0;text-align:left;border:0;background:none;color:#215da8;font-size:30px;font-weight:800;letter-spacing:-1.8px;line-height:1.12;cursor:pointer}
+.ogretmen-marka span{color:#172b46}.ogretmen-marka small{display:block;font-size:12px;font-weight:500;letter-spacing:0;color:var(--t-soluk);margin-top:6px}
+.ogretmen-menu{display:grid;gap:5px}.ogretmen-menu h2{font-size:11px;color:var(--t-soluk);letter-spacing:.07em;margin:0 12px 4px}
+.ogretmen-menu button,.ogretmen-ayar button{display:flex;align-items:center;gap:11px;min-height:43px;width:100%;border:0;background:transparent;border-radius:9px;padding:10px 12px;text-align:left;color:#52667d;font-size:14px;font-weight:550;cursor:pointer}
+.ogretmen-menu button:hover,.ogretmen-ayar button:hover{background:#f0f5fd;color:var(--t-mavi)}
+.ogretmen-menu button[aria-current],.ogretmen-ayar button[aria-current]{background:var(--t-acik);color:var(--t-mavi);font-weight:700}
+.ogretmen-ayar{margin-top:auto;display:grid;gap:10px}
+.ogretmen-hesap{display:flex;align-items:center;gap:10px;border-top:1px solid var(--t-kenar);padding:15px 5px 2px;min-width:0}
+.ogretmen-hesap .genis{min-width:0;flex:1;overflow-wrap:anywhere}
+.ogretmen-hesap strong{display:block;font-size:13px;color:var(--t-yazi)}
+.ogretmen-hesap button{min-height:32px;font-size:12px;padding:4px 0;background:none;color:var(--t-soluk);width:auto;margin-top:2px}
+.ogretmen-hesap button:hover{color:var(--t-mavi);background:none}
+.ogretmen-kabuk .panel-ikon{width:18px;height:18px;flex:none;vertical-align:middle;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ogretmen-kabuk .ogretmen-icerik{width:100%;max-width:1500px;padding:30px clamp(18px,3.2vw,48px) 55px;margin:0 auto;align-content:start;gap:18px}
+.ogretmen-kabuk .kart{border-color:var(--t-kenar);border-radius:12px}
+.ogretmen-baslik{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:2px}
+.ogretmen-baslik h1{font-size:clamp(1.6rem,2.5vw,2rem);letter-spacing:-.7px;margin-top:4px}
+.ogretmen-yeni{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;padding:11px 16px}
+.ogretmen-metrikler{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ogretmen-metrik{display:grid;align-content:start;gap:6px;padding:16px 18px;background:white;border:1px solid var(--t-kenar);border-radius:12px;min-width:0}
+.ogretmen-metrik .panel-ikon{width:21px;height:21px;color:var(--t-mavi);margin-bottom:4px}
+.ogretmen-metrik strong{font-size:1.9rem;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
+.ogretmen-metrik small{color:var(--t-soluk);font-size:.79rem}
+.ogretmen-metrik span{color:var(--t-soluk);font-size:.85rem}
+.ogretmen-ana-ikili{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+.ogretmen-ana-ikili .kart{min-width:0}
+.ogretmen-kart-baslik{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ogretmen-kart-baslik h2{flex:1}
+.ogretmen-kart-baslik .bag{font-size:.82rem;display:flex;align-items:center;gap:5px;text-decoration:none;white-space:nowrap}
+.ogretmen-kart-baslik .bag:hover{text-decoration:underline}
+.ogretmen-avatar{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#eaf2fe;color:#1658aa;font-weight:700;font-size:.83rem;flex:none}
+.ogretmen-avatar.ozel{background:#e8f4ee;color:#1f7455}
+.ogretmen-ogrenci-listesi{display:grid}
+.ogretmen-ogrenci-satir{display:flex;align-items:center;gap:11px;width:100%;padding:13px 2px;border:0;border-top:1px solid var(--t-kenar);background:white;text-align:left;cursor:pointer;min-width:0;border-radius:0}
+.ogretmen-ogrenci-satir:first-child{border-top:0}
+.ogretmen-ogrenci-satir:hover{background:#f6f9ff}
+.ogretmen-ogrenci-satir>div{min-width:0;flex:1}
+.ogretmen-ogrenci-satir strong{display:block;font-size:.96rem;overflow-wrap:anywhere}
+.ogretmen-ogrenci-satir small{display:block;color:var(--t-soluk);font-size:.8rem;margin:2px 0 5px}
+.ogretmen-ogrenci-satir progress{display:block;width:100%;height:7px;border:0;border-radius:99px;overflow:hidden;accent-color:#2164dc}
+.ogretmen-ogrenci-satir>span:last-of-type{color:var(--t-soluk);font-size:.83rem;white-space:nowrap}
+.ogretmen-randevu-satir{display:flex;align-items:center;gap:10px;min-width:0}
+.ogretmen-randevu-satir>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.ogretmen-randevu-satir small{display:block;color:var(--t-soluk);font-size:.82rem}
+.ogretmen-tarih{flex:0 0 43px;background:#eaf2fe;color:#1658aa;border-radius:8px;text-align:center;padding:6px 3px;font-size:1.1rem;font-weight:700;line-height:1.1}
+.ogretmen-tarih small{font-size:.69rem;color:#1658aa;text-transform:uppercase;margin-top:3px}
+.ogretmen-uyari{display:flex;align-items:center;gap:9px;padding:11px;border-radius:8px;background:#fff3de;color:#80560a;font-weight:600;font-size:.86rem}
+.ogretmen-uyari button{border:0;background:none;text-align:left;font:inherit;cursor:pointer;text-decoration:underline;color:inherit;padding:0}
+.ogretmen-ders-satir{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ogretmen-ders-satir time{font-size:.85rem;font-variant-numeric:tabular-nums;color:var(--t-soluk);font-weight:600;min-width:90px}
+.ogretmen-ders-satir div{flex:1;min-width:120px}
+.ogretmen-ders-satir small{display:block;color:var(--t-soluk);font-size:.82rem;overflow-wrap:anywhere}
+.ogretmen-ders-satir .rozet.tamam{background:#e4f4eb;color:#1f7455}
+@media(max-width:1000px){
+ .ogretmen-kabuk{grid-template-columns:190px minmax(0,1fr)}
+ .ogretmen-kenar{padding-inline:9px}
+ .ogretmen-menu button,.ogretmen-ayar button{font-size:13px;padding-inline:9px;gap:8px}
+ .ogretmen-ana-ikili{grid-template-columns:1fr}
+ .ogretmen-kabuk .ogretmen-icerik{padding:24px 18px 48px}
+}
+@media(max-width:680px){
+ .ogretmen-kabuk{display:block}
+ .ogretmen-kenar{position:static;height:auto;overflow:visible;border-right:0;border-bottom:1px solid var(--t-kenar);padding:13px 12px 9px;gap:12px;display:grid;grid-template-columns:1fr auto;align-items:center}
+ .ogretmen-marka{font-size:25px;padding:0}.ogretmen-marka small{font-size:11px;margin-top:3px}
+ .ogretmen-menu{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .ogretmen-menu h2{display:none}
+ .ogretmen-menu button,.ogretmen-ayar button{min-height:44px;font-size:12px}
+ .ogretmen-ayar{grid-column:2;grid-row:1;display:flex;align-items:center;gap:4px}
+ .ogretmen-ayar>button{width:auto;padding:7px;justify-content:center;white-space:nowrap}
+ .ogretmen-hesap{padding:0;border:0;gap:4px}
+ .ogretmen-hesap .ogretmen-avatar,.ogretmen-hesap strong{display:none}
+ .ogretmen-hesap button{font-size:12px;min-height:44px;padding:6px}
+ .ogretmen-kabuk .ogretmen-icerik{padding:17px 12px 50px;gap:13px}
+ .ogretmen-metrikler{gap:7px}
+ .ogretmen-metrik{padding:10px 8px;gap:5px}
+ .ogretmen-metrik strong{font-size:1.48rem}
+ .ogretmen-metrik span,.ogretmen-metrik small{font-size:.72rem}
+ .ogretmen-kabuk .kart{padding:13px}
+ .ogretmen-ogrenci-satir{min-height:58px}
+}
 </style>
 </head>
 <body>
@@ -284,6 +368,27 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
 
   /* ---------- İskelet ---------- */
 
+  var PANEL_IKONLAR = {
+    ana:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    okul:'<path d="M3 21V9l9-6 9 6v12H3zM9 21v-6h6v6M8 10h.01M16 10h.01"/>',
+    ozel:'<path d="m2 10 10-5 10 5-10 5-10-5zM6 12v5c3 3 9 3 12 0v-5M22 10v6"/>',
+    ogrenci:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M21 20v-2a6 6 0 0 0-4-5"/>',
+    ekle:'<path d="M12 5v14M5 12h14"/>',
+    ayar:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="7"/>',
+    cikis:'<path d="M10 4H5v16h5m4-13 5 5-5 5m-5-5h10"/>',
+    ders:'<path d="m3 6 2 2 3-4M11 6h10M3 12l2 2 3-4M11 12h10M3 18l2 2 3-4M11 18h10"/>',
+    takvim:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/>',
+    ok:'<path d="m9 18 6-6-6-6"/>',
+    ileri:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
+    saat:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    tik:'<path d="m5 12 4 4L19 6"/>'
+  };
+  function panelIkon(ad){return '<svg class="panel-ikon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+PANEL_IKONLAR[ad]+'</svg>';}
+  function ogretmenKabuk(ic){
+    var liste=[['ana','Ana sayfa','ana'],['teknobil','Teknobil Koleji','okul'],['ozel','Özel ders','ozel'],['yonetim','Öğrenci yönetimi','ogrenci'],['ekle','Öğrenci ekle','ekle']];
+    return '<div class="ogretmen-kabuk"><aside class="ogretmen-kenar"><button type="button" class="ogretmen-marka" data-git="ana" aria-label="PDRota ana sayfa"><span>PDR</span>ota<small>Öğretmen paneli</small></button><nav class="ogretmen-menu" aria-label="Öğretmen menüsü"><h2>ÇALIŞMA ALANI</h2>'+
+      liste.map(function(x){return '<button type="button" data-git="'+x[0]+'"'+(D.sayfa===x[0]?' aria-current="page"':'')+'>'+panelIkon(x[2])+k(x[1])+'</button>';}).join('')+'</nav><div class="ogretmen-ayar"><button type="button" data-git="sifre"'+(D.sayfa==='sifre'?' aria-current="page"':'')+'>'+panelIkon('ayar')+' Şifre ayarları</button><div class="ogretmen-hesap"><span class="ogretmen-avatar">İ</span><div class="genis"><strong>'+k(D.ben.ad)+'</strong><button type="button" data-cikis>'+panelIkon('cikis')+' Çıkış</button></div></div></div></aside><main class="ogretmen-icerik">'+ic+'</main></div>';
+  }
   function cerceve(ic, temizForm) {
     var menu = '';
     if (D.ben && !D.ben.sifreDegismeli && !D.ben.profilEksik) {
@@ -296,6 +401,7 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
     }
     var html = (D.ben ? '<header class="ust"><div class="ust-ic"><strong>Öğrenci Takip Paneli</strong><span>' + k(D.ben.ad) +
       '</span><button type="button" data-cikis>Çıkış</button></div></header>' : '') + menu + '<main' + (!D.ben && ic.indexOf('giris-icerik') !== -1 ? ' class="giris-sayfasi"' : D.ben && D.ben.rol === 'ogrenci' && D.sayfa === 'program' ? ' class="ogrenci-program"' : '') + '>' + ic + '</main>';
+    if(D.ben && D.ben.rol==='ogretmen' && !D.ben.sifreDegismeli && !D.ben.profilEksik) html=ogretmenKabuk(ic);
     if (html === D.sonHtml) return;
     var sayfa = [D.oturumNo, D.sayfa, D.sayfa === 'ogrenci' ? D.ogrenciId : ''].join('|');
     var durum = sayfa === D.sonSayfa ? durumAl(temizForm) : null;
@@ -603,24 +709,30 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
         '</div><span>' + zaman(r.zaman) + (r.konu ? ' · ' + k(r.konu) : '') + '</span>';
     }
     var aktif = sirala(Object.values(o));
-    var hizli = aktif.length ? '<h2>Öğrencilerim · ' + aktif.length + '</h2><div class="hizli">' + aktif.map(function(x){
-      var h = x.hafta;
-      return '<button type="button" data-ogrenci="' + k(x.id) + '"><strong>' + k(x.ad) +
-        '</strong><small>' + (h.toplam ? 'Bu hafta ' + h.biten + '/' + h.toplam + ' görev' : 'Haftalık plan yok') +
-        '</small><progress aria-label="Haftalık ilerleme" value="' + Number(h.biten) + '" max="' + (Number(h.toplam)||1) + '"></progress></button>';
-    }).join('') + '</div>' : '';
-    return '<h1>' + gunlu(v.bugun) + '</h1>' + hizli + '<h2 class="ayrac">Hedefler ve randevular</h2><div class="iki">' +
-      kart('Süresi dolan hedefler (' + dolan.length + ')', liste(dolan, hedefSatiri, 'Süresi dolmuş hedef yok.')) +
-      kart('Yaklaşan randevular (7 gün)', liste(yakin, randevuSatiri, 'Önümüzdeki 7 günde randevu yok.') +
-        (gecmis.length ? '<h3>Sonucu işaretlenmemiş randevular</h3>' + liste(gecmis, function (r) {
-          return randevuSatiri(r) + '<div>' + islem('randevuDurum', { id: r.id, durum: 'yapildi' }, 'Yapıldı') + ' ' + islem('randevuDurum', { id: r.id, durum: 'iptal' }, 'Yapılmadı') + '</div>';
-        }, '') : '')) +
-      kart('Tamamlanan hedefler (' + tamam.length + ')', liste(tamam.slice(0, 15), hedefSatiri, 'Henüz tamamlanan hedef yok.')) +
-      kart('Devam eden hedefler (' + devam.length + ')', liste(devam, hedefSatiri, 'Devam eden hedef yok.')) +
-      '</div>' + kart('Bugünün ders programı', liste(gunluk, function (p) {
-        return '<div class="satir"><span class="genis">' + kisi(o[p.ogrenciId]) + ' · ' + k(p.ders) + ' · ' + sure(p.sureDk) + (p.konu ? ' · ' + k(p.konu) : '') + '</span>' +
-          (p.tamamZamani ? '<span class="rozet">Onay: ' + p.tamamZamani.slice(11, 16) + '</span>' : '<span class="rozet g">Bekliyor</span>') + '</div>';
-      }, 'Bugün için planlanmış görev yok.'));
+    var bugunBiten=gunluk.filter(function(p){return !!p.tamamZamani;}).length;
+    function basHarf(ad){return ad.trim().split(/\s+/).slice(0,2).map(function(a){return a.charAt(0).toLocaleUpperCase('tr');}).join('');}
+    function metrik(ikon,etiket,deger,alt){return '<div class="ogretmen-metrik">'+panelIkon(ikon)+'<span>'+k(etiket)+'</span><strong>'+k(deger)+'</strong><small>'+k(alt)+'</small></div>';}
+    var hizli = '<section class="kart"><div class="ogretmen-kart-baslik"><h2>Öğrencilerim · '+aktif.length+'</h2><button type="button" class="bag" data-git="yonetim">Tümünü gör '+panelIkon('ileri')+'</button></div><div class="ogretmen-ogrenci-listesi">'+(aktif.length?aktif.map(function(x){
+      var h=x.hafta||{toplam:0,biten:0}, toplam=Number(h.toplam)||0, biten=Number(h.biten)||0;
+      return '<button type="button" class="ogretmen-ogrenci-satir" data-ogrenci="'+k(x.id)+'"><span class="ogretmen-avatar'+(x.grup==='ozel'?' ozel':'')+'">'+k(basHarf(x.ad))+'</span><div><strong>'+k(x.ad)+'</strong><small>'+k(yer(x))+(x.grup==='ozel'&&x.sinif?' · '+k(x.sinif):'')+'</small>'+(toplam?'<progress aria-label="Haftalık ders ilerlemesi" value="'+biten+'" max="'+toplam+'"></progress>':'<small>Haftalık plan yok</small>')+'</div><span>'+biten+'/'+toplam+'</span>'+panelIkon('ok')+'</button>';
+    }).join(''):'<p class="soluk">Henüz aktif öğrenci yok.</p>')+'</div></section>';
+    function randevuKart(r){
+      var aylar=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+      return '<div class="ogretmen-randevu-satir"><span class="ogretmen-tarih">'+k(r.zaman.slice(8,10))+'<small>'+k(aylar[Number(r.zaman.slice(5,7))-1]||'')+'</small></span><div>'+kisi(o[r.ogrenciId])+'<small>'+k(r.zaman.slice(11,16))+(r.konu?' · '+k(r.konu):'')+'</small></div>'+(r.zaman.slice(0,10)===v.bugun?'<span class="rozet s">Bugün</span>':'')+'</div>';
+    }
+    var randevu='<section class="kart"><h2>Yaklaşan randevular · 7 gün</h2>'+liste(yakin,randevuKart,'Önümüzdeki 7 günde randevu yok.')+
+      (gecmis.length?'<h3>Sonucu işaretlenmemiş randevular</h3>'+liste(gecmis,function(r){return randevuSatiri(r)+'<div>'+islem('randevuDurum',{id:r.id,durum:'yapildi'},'Yapıldı')+' '+islem('randevuDurum',{id:r.id,durum:'iptal'},'Yapılmadı')+'</div>';},''):'')+
+      (dolan.length?'<div class="ogretmen-uyari">'+panelIkon('saat')+'<button type="button" data-hedefatla>'+dolan.length+' hedefin süresi doldu · İncele</button></div>':'')+'</section>';
+    var dersler='<section class="kart"><div class="ogretmen-kart-baslik"><h2>Bugünün ders programı</h2><span class="soluk">'+bugunBiten+' / '+gunluk.length+' tamamlandı</span></div>'+
+      liste(gunluk.slice().sort(function(a,b){return a.ders.localeCompare(b.ders,'tr');}),function(p){return '<div class="ogretmen-ders-satir"><time>'+k(p.ders)+'</time><div>'+kisi(o[p.ogrenciId])+'<small>'+k(p.konu||'')+(p.sureDk?' · '+sure(p.sureDk):'')+'</small></div>'+(p.tamamZamani?'<span class="rozet tamam">'+panelIkon('tik')+' Tamamlandı · '+k(p.tamamZamani.slice(11,16))+'</span>':'<span class="rozet g">Bekliyor</span>')+'</div>';},'Bugün için planlanmış ders yok.')+'</section>';
+    return '<div class="ogretmen-baslik"><div><span class="soluk">'+k(gunlu(v.bugun))+'</span><h1>Öğrenci takibi</h1></div><button type="button" class="dugme ogretmen-yeni" data-git="ekle">'+panelIkon('ekle')+' Öğrenci ekle</button></div>'+
+      '<div class="ogretmen-metrikler">'+metrik('ogrenci','Aktif öğrenci',aktif.length,aktif.filter(function(x){return x.grup==='teknobil';}).length+' Teknobil · '+aktif.filter(function(x){return x.grup==='ozel';}).length+' özel ders')+
+      metrik('ders','Bugünkü dersler',gunluk.length,bugunBiten+' tamamlandı')+metrik('takvim','Randevular',yakin.length,'Önümüzdeki 7 gün')+'</div>'+
+      '<div class="ogretmen-ana-ikili">'+hizli+randevu+'</div>'+dersler+
+      '<h2 class="ayrac" id="ana-hedefler">Hedef takibi</h2><div class="iki">'+
+      kart('Süresi dolan hedefler ('+dolan.length+')',liste(dolan,hedefSatiri,'Süresi dolmuş hedef yok.'))+
+      kart('Devam eden hedefler ('+devam.length+')',liste(devam,hedefSatiri,'Devam eden hedef yok.'))+
+      kart('Tamamlanan hedefler ('+tamam.length+')',liste(tamam.slice(0,15),hedefSatiri,'Henüz tamamlanan hedef yok.'))+'</div>';
   }
 
   function ogrenciListesi(v, dizi, bos) {
@@ -1039,7 +1151,10 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
     var b = o.target.closest('button');
     if (!b) return;
     var d = b.dataset;
-    if (d.dersTik) {
+    if ('hedefatla' in d) {
+      var hedefBolum=document.getElementById('ana-hedefler');
+      if(hedefBolum)hedefBolum.scrollIntoView({block:'start'});
+    } else if (d.dersTik) {
       if (D.ben && D.ben.rol==='ogrenci' && !b.disabled) calistir('programTikle',{id:d.dersTik,tamam:b.getAttribute('aria-pressed')!=='true'});
     } else if ('plan' in d || 'pdf' in d || d.atla==='gorev') {
       if (bekleyen || !eldeki()) return duyur('Kayıtların tamamlanmasını bekleyin.');
