@@ -277,6 +277,8 @@
 
   function gelen(g, taze) {
     if (!g || !g.veri) return;
+    // Sunucunun önceki sürümü yalnızca tek haftayı gönderir.
+    if (g.veri.hafta && !g.veri.programBas) { g.veri.programBas = g.veri.hafta; g.veri.programBit = gunEkle(g.veri.hafta, 6); }
     var zaman = taze ? Date.now() : 0;
     if (g.eylem === 'ogrenciPanel') { C.panel = g.veri; C.zaman.panel = zaman; }
     if (g.eylem === 'ogretmenOzet') { C.ozet = g.veri; C.zaman.ozet = zaman; }
