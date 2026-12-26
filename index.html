@@ -394,10 +394,24 @@ main.ogrenci-program{max-width:1460px}
 
 
 .ekip-uye{display:flex;align-items:center;gap:12px;padding:8px 0}.ekip-uye small{display:block;margin-top:4px}.ekip-atama{border-top:1px solid var(--cizgi,#dce4eb);margin:18px 0;padding-top:12px}.ekip-atama .satir{padding:5px 0}
+
+.pd-kurulum-dialog{width:min(92vw,520px);max-height:88dvh;overflow:auto;border:1px solid var(--cizgi);border-radius:18px;padding:0;background:var(--kart);color:var(--yazi);box-shadow:0 24px 72px #081c4b35}
+.pd-kurulum-dialog::backdrop{background:#0c204aaa;backdrop-filter:blur(2px)}
+.pd-kurulum-ic{padding:22px;display:grid;gap:16px}
+.pd-kurulum-bas{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.pd-kurulum-bas h2{font-size:1.35rem;margin-top:2px}
+.pd-kurulum-adim{padding-left:1.5rem;margin:0;display:grid;gap:10px}
+.pd-kurulum-adim li{padding-left:4px}
+.pd-kurulum-adim li::marker{font-weight:700;color:var(--ana)}
+.pd-kurulum-not{background:var(--ana-acik);border-radius:10px;padding:12px;font-size:.9rem}
+.pd-kurulum-ic label input{width:100%;min-width:0;font-size:.85rem}
+.pd-ayar-extra button[data-kurulum]{white-space:normal;line-height:1.25}
+@media(max-width:680px){.pd-kurulum-ic{padding:16px;gap:12px}}
 </style>
 </head>
 <body>
 <dialog id="editor" aria-label="Haftalık program"></dialog>
+<dialog id="pd-kurulum" class="pd-kurulum-dialog" aria-labelledby="pd-kurulum-baslik"></dialog>
 <div id="uygulama"><main><p class="soluk">Yükleniyor…</p></main></div>
 <div id="duyuru" role="status" aria-live="polite"></div>
 <div id="mesgul" aria-hidden="true"><i></i></div>
@@ -526,13 +540,13 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
   function ogretmenKabuk(ic){
     var liste=[['ana','Ana sayfa','ana'],['teknobil','Teknobil Koleji','okul'],['ozel','Özel ders','ozel']];if(ekipIzin('ekle'))liste.push(['yonetim','Öğrenci yönetimi','ogrenci'],['ekle','Öğrenci ekle','ekle']);if(D.ben.kurucu)liste.push(['ekip','Öğretmen yönetimi','ogrenci']);
     return '<div class="ogretmen-kabuk"><aside class="ogretmen-kenar"><button type="button" class="ogretmen-marka" data-git="ana" aria-label="PDRota ana sayfa"><img class="marka-logo" src="'+PDROTA_LOGO+'" width="416" height="416" alt=""><small>Öğretmen paneli</small></button><nav class="ogretmen-menu" aria-label="Öğretmen menüsü"><h2>ÇALIŞMA ALANI</h2>'+
-      liste.map(function(x){return '<button type="button" data-git="'+x[0]+'"'+(D.sayfa===x[0]?' aria-current="page"':'')+'>'+panelIkon(x[2])+k(x[1])+'</button>';}).join('')+'</nav><div class="ogretmen-ayar"><div class="pd-ayar-extra"><button type="button" data-tema aria-label="Açık veya koyu tema">Tema</button><button type="button" data-kurulum aria-label="PDRota uygulamasını yükle">Yükle</button></div><button type="button" data-git="sifre"'+(D.sayfa==='sifre'?' aria-current="page"':'')+'>'+panelIkon('ayar')+' Şifre ayarları</button><div class="ogretmen-hesap"><span class="ogretmen-avatar">İ</span><div class="genis"><strong>'+k(D.ben.ad)+'</strong><button type="button" data-cikis>'+panelIkon('cikis')+' Çıkış</button></div></div></div></aside><main class="ogretmen-icerik">'+ic+'</main>'+menuMobil([['ana','Özet','ana'],['ozel','Öğrenciler','ogrenci']].concat(D.ben.kurucu?[['ekip','Öğretmenler','ogrenci']]:ekipIzin('ekle')?[['ekle','Ekle','ekle']]:[],[['sifre','Ayarlar','ayar']]))+'</div>';
+      liste.map(function(x){return '<button type="button" data-git="'+x[0]+'"'+(D.sayfa===x[0]?' aria-current="page"':'')+'>'+panelIkon(x[2])+k(x[1])+'</button>';}).join('')+'</nav><div class="ogretmen-ayar"><div class="pd-ayar-extra"><button type="button" data-tema aria-label="Açık veya koyu tema">Tema</button><button type="button" data-kurulum aria-label="PDRota uygulamasını yükle">Uygulamayı yükle</button></div><button type="button" data-git="sifre"'+(D.sayfa==='sifre'?' aria-current="page"':'')+'>'+panelIkon('ayar')+' Şifre ayarları</button><div class="ogretmen-hesap"><span class="ogretmen-avatar">İ</span><div class="genis"><strong>'+k(D.ben.ad)+'</strong><button type="button" data-cikis>'+panelIkon('cikis')+' Çıkış</button></div></div></div></aside><main class="ogretmen-icerik">'+ic+'</main>'+menuMobil([['ana','Özet','ana'],['ozel','Öğrenciler','ogrenci']].concat(D.ben.kurucu?[['ekip','Öğretmenler','ogrenci']]:ekipIzin('ekle')?[['ekle','Ekle','ekle']]:[],[['sifre','Ayarlar','ayar']]))+'</div>';
   }
   function ogrenciKabuk(ic){
     var liste=[['bugun','Ana sayfa','ana'],['program','Ders programım','takvim'],['hedefler','Hedeflerim','hedef'],['performans','Performansım','grafik'],['denemeler','Denemelerim','ders'],['konular','Konu takibim','hedef'],['bildirim','Bildirimler','saat'],['geri','Geri bildirim','profil'],['profil','Bilgilerim','profil']];
     var ad=D.ben.ad||'Öğrenci', harf=ad.trim().split(/\s+/).slice(0,2).map(function(a){return a.charAt(0).toLocaleUpperCase('tr');}).join('');
     return '<div class="ogretmen-kabuk ogrenci-kabuk"><aside class="ogretmen-kenar"><button type="button" class="ogretmen-marka" data-git="bugun" aria-label="PDRota ana sayfa"><img class="marka-logo" src="'+PDROTA_LOGO+'" width="416" height="416" alt=""><small>Öğrenci paneli</small></button><nav class="ogretmen-menu" aria-label="Öğrenci menüsü"><h2>ÇALIŞMA ALANIM</h2>'+
-      liste.map(function(x){return '<button type="button" data-git="'+x[0]+'"'+(D.sayfa===x[0]?' aria-current="page"':'')+'>'+panelIkon(x[2])+k(x[1])+'</button>';}).join('')+'</nav><div class="ogretmen-ayar"><div class="pd-ayar-extra"><button type="button" data-tema aria-label="Açık veya koyu tema">Tema</button><button type="button" data-kurulum aria-label="PDRota uygulamasını yükle">Yükle</button></div><button type="button" data-git="sifre"'+(D.sayfa==='sifre'?' aria-current="page"':'')+'>'+panelIkon('ayar')+' Şifre ayarları</button><div class="ogretmen-hesap"><span class="ogretmen-avatar">'+k(harf)+'</span><div class="genis"><strong>'+k(ad)+'</strong><small>Öğrenci</small><button type="button" data-cikis>'+panelIkon('cikis')+' Çıkış</button></div></div></div></aside><main class="ogretmen-icerik'+(D.sayfa==='program'?' ogrenci-program':D.sayfa==='bugun'?' ogrenci-bugun':'')+'">'+ic+'</main>'+menuMobil([['bugun','Ana sayfa','ana'],['program','Program','takvim'],['performans','Gelişim','grafik'],['bildirim','Bildirim','saat']])+'</div>';
+      liste.map(function(x){return '<button type="button" data-git="'+x[0]+'"'+(D.sayfa===x[0]?' aria-current="page"':'')+'>'+panelIkon(x[2])+k(x[1])+'</button>';}).join('')+'</nav><div class="ogretmen-ayar"><div class="pd-ayar-extra"><button type="button" data-tema aria-label="Açık veya koyu tema">Tema</button><button type="button" data-kurulum aria-label="PDRota uygulamasını yükle">Uygulamayı yükle</button></div><button type="button" data-git="sifre"'+(D.sayfa==='sifre'?' aria-current="page"':'')+'>'+panelIkon('ayar')+' Şifre ayarları</button><div class="ogretmen-hesap"><span class="ogretmen-avatar">'+k(harf)+'</span><div class="genis"><strong>'+k(ad)+'</strong><small>Öğrenci</small><button type="button" data-cikis>'+panelIkon('cikis')+' Çıkış</button></div></div></div></aside><main class="ogretmen-icerik'+(D.sayfa==='program'?' ogrenci-program':D.sayfa==='bugun'?' ogrenci-bugun':'')+'">'+ic+'</main>'+menuMobil([['bugun','Ana sayfa','ana'],['program','Program','takvim'],['performans','Gelişim','grafik'],['bildirim','Bildirim','saat']])+'</div>';
   }
   function cerceve(ic, temizForm) {
     var menu = '';
@@ -1431,12 +1445,63 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
     yazi('Hedefin belli. Rotan PDRota.',72,1690,53,'#6ee7d8');yazi('Kendi gelişimine odaklan.',72,1760,36,'#fff');
     cv.toBlob(function(b){if(b)indir(b,'PDRota-Basari-Kartim.png');},'image/png');
   }
-  var kurulumOlayi=null;
+  var kurulumOlayi=null, kurulumOnaylandi=false;
+  var PDROTA_ADRES='https://ilberekli.github.io/ogrencipanel/';
   if(typeof window!=='undefined'&&window.addEventListener){
     window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();kurulumOlayi=e;});
+    window.addEventListener('appinstalled',function(){kurulumOlayi=null;kurulumOnaylandi=true;duyur('PDRota tarayıcınız tarafından yüklendi.');});
     if(typeof navigator!=='undefined'&&navigator.serviceWorker&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(function(){});
   }
-  function kurulumYap(){if(kurulumOlayi){kurulumOlayi.prompt();kurulumOlayi=null;}else duyur('iPhone: Safari Paylaş → Ana Ekrana Ekle. Android/Chrome: Menü → Uygulamayı yükle veya Ana ekrana ekle.');}
+  function kurulumCihazi(n){
+    n=n||{};var u=String(n.userAgent||''),p=String(n.platform||'')+' '+String(n.userAgentData&&n.userAgentData.platform||'');
+    if(/iPhone|iPad|iPod/i.test(u)||(/Mac/i.test(p)&&Number(n.maxTouchPoints)>1))return 'ios';
+    if(/Android/i.test(u))return 'android';
+    if(/OPR\/|Opera|OPGX/i.test(u))return 'opera';
+    if(/Edg\//i.test(u))return 'edge';
+    if(/Chrome\/|Chromium\//i.test(u))return 'chrome';
+    if(/Safari\//i.test(u)&&/Mac/i.test(p+' '+u))return 'safari';
+    return 'diger';
+  }
+  function kurulumKlavuzu(n,kurulu){
+    var c=kurulumCihazi(n),win=/Windows|Win32|Win64/i.test(String(n&&n.platform||'')+' '+String(n&&n.userAgent||'')+' '+String(n&&n.userAgentData&&n.userAgentData.platform||''));
+    if(kurulu)return {baslik:'PDRota uygulaması',bilgi:'PDRota bu oturumda uygulama modunda açık veya tarayıcı yüklemeyi tamamladığını bildirdi.',adimlar:[],ek:'Güncel öğrenci verileri için internet bağlantısı gerekir.'};
+    var ortak='Yükleme tamamlandıktan sonra PDRota simgesini uygulamalarınızda veya ana ekranınızda arayın. Menü adları tarayıcı sürümüne göre değişebilir.';
+    if(c==='ios')return {baslik:'iPhone / iPad',bilgi:'Bu cihazda yükleme işlemini Safari üzerinden yapabilirsiniz.',adimlar:['PDRota bağlantısını Safari ile açın.','Paylaş menüsünden Ana Ekrana Ekle seçeneğine dokunun.','Varsa Web Uygulaması Olarak Aç seçeneğini etkinleştirin ve Ekle’ye dokunun.'],ek:ortak};
+    if(c==='android')return {baslik:'Android telefon / tablet',bilgi:'Tarayıcı yükleme penceresi göstermediyse Chrome ile devam edin.',adimlar:['PDRota bağlantısını Chrome ile açın.','Sağ üstteki üç nokta menüsünü açın.','Uygulamayı yükle, Yükle ve kısayol oluştur veya Ana ekrana ekle seçeneğini seçip onaylayın.'],ek:'Yalnızca kısayol ekleme seçeneği görünüyorsa bu, bağımsız uygulama yüklemesinden farklıdır.'};
+    if(c==='opera')return {baslik:'Opera · Bilgisayar',bilgi:'Bu Opera oturumunda gerçek uygulama yükleme penceresi sunulmuyor. PDRota henüz yüklenmedi.',adimlar:['Aşağıdaki PDRota bağlantısını kopyalayın.','Google Chrome veya Microsoft Edge ile açın.','Tarayıcının uygulama yükleme seçeneğini kullanarak onaylayın.'],ek:win?'Opera ile devam etmek isterseniz Windows masaüstünde sağ tıklayın: Yeni → Kısayol. PDRota adresini yapıştırıp adını PDRota koyun. Bu yalnızca web kısayoludur, uygulama kurulumu değildir.':'Opera ile devam etmek isterseniz PDRota’yı yer imlerine veya Hızlı Erişim sayfanıza ekleyebilirsiniz. Bu, bağımsız uygulama kurulumu değildir.'};
+    if(c==='edge')return {baslik:'Microsoft Edge · Bilgisayar',bilgi:'Otomatik yükleme penceresi görünmüyorsa tarayıcı menüsünü kullanın.',adimlar:['Adres çubuğundaki uygulama yükleme simgesini arayın.','Yoksa üç nokta → Diğer araçlar → Uygulamalar → Bu siteyi uygulama olarak yükle yolunu izleyin.','Yüklemeyi onaylayın; yüklü uygulamaları edge://apps sayfasından kontrol edin.'],ek:ortak};
+    if(c==='chrome')return {baslik:'Google Chrome · Bilgisayar',bilgi:'Otomatik yükleme penceresi görünmüyorsa tarayıcı menüsünü kullanın.',adimlar:['Adres çubuğunda uygulama yükleme simgesini arayın.','Yoksa üç nokta → Yayınla, kaydet ve paylaş → Sayfayı uygulama olarak yükle seçeneğine bakın.','Yüklemeyi onaylayın; chrome://apps veya uygulama menüsünde PDRota’yı kontrol edin.'],ek:ortak};
+    if(c==='safari')return {baslik:'Safari · Mac',bilgi:'Desteklenen macOS sürümlerinde Safari üzerinden siteyi Dock’a ekleyebilirsiniz.',adimlar:['Safari menüsünde Dosya → Dock’a Ekle seçeneğine bakın.','Bu seçenek yoksa Chrome veya Edge ile PDRota’yı açıp uygulama olarak yüklemeyi deneyin.'],ek:ortak};
+    return {baslik:'Bilgisayar / diğer tarayıcı',bilgi:'Bu tarayıcı yükleme penceresi sunmuyor. Şu anda uygulama kurulmuş değildir.',adimlar:['Bağlantıyı Chrome veya Edge ile açın.','Tarayıcının uygulama yükleme seçeneğini kullanın.'],ek:'Dilerseniz PDRota bağlantısını yer imlerine ekleyebilirsiniz; bu yalnızca web kısayoludur.'};
+  }
+  function kurulumModunda_(){
+    return kurulumOnaylandi||(typeof navigator!=='undefined'&&navigator.standalone===true)||(typeof window.matchMedia==='function'&&window.matchMedia('(display-mode: standalone)').matches);
+  }
+  function kurulumKlavuzAc(){
+    var d=document.getElementById('pd-kurulum'),g=kurulumKlavuzu(typeof navigator!=='undefined'?navigator:{},kurulumModunda_());
+    d.innerHTML='<div class="pd-kurulum-ic"><div class="pd-kurulum-bas"><div><p class="soluk">Uygulamayı yükle</p><h2 id="pd-kurulum-baslik">'+k(g.baslik)+'</h2></div><button type="button" class="dugme ikinci kucuk" data-kurulum-kapat aria-label="Yükleme rehberini kapat">✕</button></div><p>'+k(g.bilgi)+'</p>'+
+      (g.adimlar.length?'<ol class="pd-kurulum-adim">'+g.adimlar.map(function(x){return '<li>'+k(x)+'</li>';}).join('')+'</ol>':'')+
+      '<div class="pd-kurulum-not">'+k(g.ek)+'</div>'+
+      (g.adimlar.length?'<label>PDRota bağlantısı<input id="pd-kurulum-baglanti" readonly value="'+k(PDROTA_ADRES)+'"></label><div class="satir"><button type="button" class="dugme" data-kurulum-kopyala>Bağlantıyı kopyala</button><button type="button" class="dugme ikinci" data-kurulum-kapat>Kapat</button></div>':'<button type="button" class="dugme ikinci" data-kurulum-kapat>Kapat</button>')+
+      '<p id="pd-kurulum-durum" class="soluk" role="status" aria-live="polite"></p></div>';
+    if(!d.open){if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');}
+  }
+  function kurulumKapat(){var d=document.getElementById('pd-kurulum');if(typeof d.close==='function')d.close();else d.removeAttribute('open');}
+  async function kurulumKopyala(){
+    var d=document.getElementById('pd-kurulum-durum'),a=document.getElementById('pd-kurulum-baglanti');
+    try{if(!navigator.clipboard||!navigator.clipboard.writeText)throw Error('clipboard');await navigator.clipboard.writeText(PDROTA_ADRES);d.textContent='PDRota bağlantısı kopyalandı.';}catch(e){a.focus();a.select();d.textContent='Bağlantı seçildi. Ctrl+C ile (Mac’te ⌘C) kopyalayabilirsiniz.';}
+  }
+  async function kurulumYap(){
+    if(kurulumModunda_()||!kurulumOlayi)return kurulumKlavuzAc();
+    var e=kurulumOlayi;kurulumOlayi=null;
+    try{
+      await e.prompt();
+      var sonuc=await e.userChoice;
+      if(sonuc&&sonuc.outcome==='accepted'){
+        if(!kurulumOnaylandi)duyur('Yükleme isteği onaylandı. Tarayıcının yüklemeyi tamamlamasını bekleyin.');
+      }else duyur('Yükleme iptal edildi. PDRota’yı tarayıcıda kullanmaya devam edebilirsiniz.');
+    }catch(h){kurulumKlavuzAc();}
+  }
 
   /* ---------- Olaylar ---------- */
 
@@ -1554,6 +1619,8 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
     var d = b.dataset;
     if ('tema' in d) temaUygula(!tercihOku());
     else if ('kurulum' in d) kurulumYap();
+    else if ('kurulumKapat' in d) kurulumKapat();
+    else if ('kurulumKopyala' in d) kurulumKopyala();
     else if (d.programMod) {D.programModu=d.programMod;ciz();}
     else if (d.programGun) {D.programGun=d.programGun;ciz();}
     else if ('gelisimPdf' in d) {if(D.ben&&D.ben.rol==='ogretmen'&&eldeki())gelisimRaporu(haftali(eldeki())).catch(function(e){duyur('Rapor oluşturulamadı.',true);});}
