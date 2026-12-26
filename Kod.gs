@@ -18,6 +18,10 @@ var TABLOLAR = {
   Hedefler: ['id', 'ogrenciId', 'tur', 'baslik', 'aciklama', 'miktar', 'birim', 'baslangic', 'bitis', 'tamamZamani', 'olusturma'],
   Ilerlemeler: ['id', 'hedefId', 'ogrenciId', 'tarih', 'miktar', 'aciklama', 'kayitZamani'],
   Randevular: ['id', 'ogrenciId', 'zaman', 'konu', 'durum', 'olusturma'],
+  CalismaSonuclari: ['id','ogrenciId','ders','konu','toplam','dogru','yanlis','guncelleme'],
+  DenemeSonuclari: ['id','ogrenciId','tarih','tur','ad','ders','toplam','dogru','yanlis','silindi','guncelleme'],
+  KonuTakibi: ['id','ogrenciId','ders','konu','durum','silindi','guncelleme'],
+  PlanSablonlari: ['id','ad','satirlar','silindi','olusturma'],
   Program: ['id', 'ogrenciId', 'tarih', 'ders', 'sureDk', 'konu', 'aciklama', 'tamamZamani', 'olusturma']
 };
 
@@ -147,6 +151,14 @@ var EYLEMLER_ = {
   hedefTamamla: { rol: 'ogrenci', yaz: true, calistir: hedefTamamla_ },
   programTikle: { rol: 'ogrenci', yaz: true, calistir: programTikle_ },
 
+  sonucKaydet: { rol:'ogrenci', yaz:true, calistir:sonucKaydet_ },
+  denemeKaydet: { rol:'girisli', yaz:true, calistir:denemeKaydet_ },
+  denemeSil: { rol:'girisli', yaz:true, calistir:denemeSil_ },
+  konuKaydet: { rol:'ogretmen', yaz:true, calistir:konuKaydet_ },
+  konuSil: { rol:'ogretmen', yaz:true, calistir:konuSil_ },
+  sablonKaydet: { rol:'ogretmen', yaz:true, calistir:sablonKaydet_ },
+  sablonUygula: { rol:'ogretmen', yaz:true, calistir:sablonUygula_ },
+  sablonSil: { rol:'ogretmen', yaz:true, calistir:function(v){guncelle_('PlanSablonlari',bul_('PlanSablonlari',v.id),{silindi:'1'});} },
   // Öğretmen
   ogretmenOzet: { rol: 'ogretmen', calistir: ogretmenOzeti_ },
   ogrenciDetay: { rol: 'ogretmen', calistir: function (v) { return ogrenciDetayi_(ogrenci_(v.id), v.hafta); } },
@@ -238,6 +250,9 @@ function ogrenciPaneli_(ben, hafta) {
   var simdi = simdi_().slice(0, 16);
   var ayrim = cizelgeAyir_(tablo_('Program').filter(function(p){return p.ogrenciId === ben.id;}));
   return {
+    gelisimSurum: 1,
+    denemeler: akademikKayitlar_('DenemeSonuclari', ben.id),
+    konular: akademikKayitlar_('KonuTakibi', ben.id),
     bugun: bugun_(),
     programBas: aralik.bas,
     programBit: aralik.bit,
@@ -345,6 +360,10 @@ function ogrenciDetayi_(k, hafta) {
   var aralik = programAraligi_(hafta);
   var ayrim = cizelgeAyir_(tablo_('Program').filter(function(p){return p.ogrenciId === k.id;}));
   return {
+    gelisimSurum: 1,
+    denemeler: akademikKayitlar_('DenemeSonuclari', k.id),
+    konular: akademikKayitlar_('KonuTakibi', k.id),
+    sablonlar: tablo_('PlanSablonlari').filter(function(x){return x.silindi!=='1';}).map(function(x){return {id:x.id,ad:x.ad};}),
     bugun: bugun_(),
     programBas: aralik.bas,
     programBit: aralik.bit,
@@ -562,7 +581,13 @@ function programHaftasi_(ogrenciId, pazartesi) {
 }
 
 function programDisa_(p) {
-  return { id: p.id, tarih: p.tarih, ders: p.ders, sureDk: Number(p.sureDk), konu: p.konu, aciklama: p.aciklama, tamamZamani: p.tamamZamani };
+  if (!BELLEK_.sonucHarita) {
+    BELLEK_.sonucHarita = Object.create(null);
+    tablo_('CalismaSonuclari').forEach(function(x){BELLEK_.sonucHarita[x.id]=x;});
+  }
+  var r=BELLEK_.sonucHarita[p.id];
+  var sonuc = r && r.ogrenciId===p.ogrenciId ? {ders:r.ders,konu:r.konu,toplam:Number(r.toplam),dogru:Number(r.dogru),yanlis:Number(r.yanlis)} : null;
+  return { sonuc:sonuc, id: p.id, tarih: p.tarih, ders: p.ders, sureDk: Number(p.sureDk), konu: p.konu, aciklama: p.aciklama, tamamZamani: p.tamamZamani };
 }
 
 function randevular_(ogrenciId) {
@@ -596,6 +621,7 @@ function tablo_(ad) {
 
 function tabloyuOku_(ad) {
   var sayfa = sayfa_(ad);
+  if (!sayfa && yeniTabloMu_(ad)) return BELLEK_[ad]=[];
   var son = sayfa.getLastRow();
   var sutunlar = TABLOLAR[ad];
   var degerler = son > 1 ? sayfa.getRange(2, 1, son - 1, sutunlar.length).getValues() : [];
@@ -630,6 +656,11 @@ function ekleCok_(ad, kayitlar) {
   if (!kayitlar.length) return [];
   var liste = tablo_(ad);
   var sayfa = sayfa_(ad);
+  if (!sayfa && yeniTabloMu_(ad)) {
+    sayfa = BELLEK_.defter.insertSheet(ad);
+    sayfa.getRange(1,1,1,TABLOLAR[ad].length).setNumberFormat('@').setValues([TABLOLAR[ad]]);
+    sayfa.setFrozenRows(1);
+  }
   var satirNo = sayfa.getLastRow() + 1;
   if (satirNo + kayitlar.length - 1 > sayfa.getMaxRows()) sayfa.insertRowsAfter(sayfa.getMaxRows(), 200 + kayitlar.length);
   var yeniler = kayitlar.map(function (o, i) {
@@ -913,4 +944,82 @@ function haftaKaydet_(v) {
   degisen.forEach(function(c){Object.assign(c[0],c[1]);satirlariYaz_('Program',c[0]._satir,[c[0]]);});
   silCok_('Program',sil);
   return {hafta:bas,adet:v.satirlar.length};
+}
+
+
+/* Akademik kayıtlar: mevcut sayfalara ve öğrenci yetkilerine dokunmadan eklenen tablolar. */
+function yeniTabloMu_(ad) {
+  return ['CalismaSonuclari','DenemeSonuclari','KonuTakibi','PlanSablonlari'].indexOf(ad)>=0;
+}
+function akademikKayitlar_(ad,id) {
+  return tablo_(ad).filter(function(x){return x.ogrenciId===id && x.silindi!=='1';}).map(function(x){
+    var y={}; TABLOLAR[ad].forEach(function(k){if(k!=='ogrenciId' && k!=='silindi') y[k]=x[k];});
+    if(ad==='DenemeSonuclari') ['toplam','dogru','yanlis'].forEach(function(k){y[k]=Number(y[k]);});
+    return y;
+  }).sort(function(a,b){return (b.tarih||b.guncelleme).localeCompare(a.tarih||a.guncelleme);});
+}
+function soruSayilari_(v) {
+  var t=sayi_(v.toplam,1,10000,'Toplam soru'),d=sayi_(v.dogru,0,t,'Doğru'),y=sayi_(v.yanlis,0,t,'Yanlış');
+  if(d+y>t) throw hata_('Doğru ve yanlış toplamı soru sayısını aşamaz.');
+  return {toplam:t,dogru:d,yanlis:y};
+}
+function sonucKaydet_(v,ben) {
+  var p=bul_('Program',v.id);
+  if(p.ogrenciId!==ben.id || !cizelgeSatiriMi_(p) || !p.tamamZamani || p.tarih>bugun_()) throw hata_('Yalnızca tamamladığınız kendi dersinizin sonucunu kaydedebilirsiniz.');
+  var r=Object.assign(soruSayilari_(v),{ders:metin_(v.ders,80,'Ders'),konu:metin_(v.konu,150,'Konu'),guncelleme:simdi_()});
+  var eski=tablo_('CalismaSonuclari').find(function(x){return x.id===p.id;});
+  if(eski) {if(eski.ogrenciId!==ben.id)throw hata_('Kayıt bulunamadı.');guncelle_('CalismaSonuclari',eski,r);}
+  else ekle_('CalismaSonuclari',Object.assign(r,{id:p.id,ogrenciId:ben.id}));
+  delete BELLEK_.sonucHarita;
+}
+function akademikOgrenci_(v,ben) {
+  return ben.rol==='ogrenci'?ben.id:ogrenci_(v.ogrenciId).id;
+}
+function denemeKaydet_(v,ben) {
+  var id=akademikOgrenci_(v,ben),t=tarih_(v.tarih,'Deneme tarihi');
+  if(t>bugun_())throw hata_('Gelecek tarihli deneme sonucu girilemez.');
+  if(['TYT','AYT'].indexOf(v.tur)<0)throw hata_('TYT veya AYT seçin.');
+  var r=Object.assign(soruSayilari_(v),{ogrenciId:id,tarih:t,tur:v.tur,ad:metin_(v.ad,120,'Deneme adı'),ders:metin_(v.ders,80,'Test/ders'),guncelleme:simdi_()});
+  if(v.id){
+    var e=bul_('DenemeSonuclari',v.id);
+    if(e.ogrenciId!==id || e.silindi==='1')throw hata_('Kayıt bulunamadı.');
+    guncelle_('DenemeSonuclari',e,r);
+  }else{
+    if(tablo_('DenemeSonuclari').some(function(x){return x.silindi!=='1' && x.ogrenciId===id && x.tarih===t && x.tur===r.tur && x.ad===r.ad && x.ders===r.ders;}))throw hata_('Bu deneme/test zaten kayıtlı. Mevcut kaydı düzenleyin.');
+    ekle_('DenemeSonuclari',Object.assign(r,{id:Utilities.getUuid(),silindi:''}));
+  }
+}
+function denemeSil_(v,ben) {
+  var e=bul_('DenemeSonuclari',v.id);
+  if(e.ogrenciId!==akademikOgrenci_(v,ben))throw hata_('Kayıt bulunamadı.');
+  guncelle_('DenemeSonuclari',e,{silindi:'1'});
+}
+function konuKaydet_(v) {
+  var id=ogrenci_(v.ogrenciId).id;
+  if(['bekliyor','calisiyor','tamam'].indexOf(v.durum)<0)throw hata_('Geçersiz konu durumu.');
+  var r={ogrenciId:id,ders:metin_(v.ders,80,'Ders'),konu:metin_(v.konu,150,'Konu'),durum:v.durum,guncelleme:simdi_()};
+  if(v.id){var e=bul_('KonuTakibi',v.id);if(e.ogrenciId!==id || e.silindi==='1')throw hata_('Kayıt bulunamadı.');guncelle_('KonuTakibi',e,r);}
+  else ekle_('KonuTakibi',Object.assign(r,{id:Utilities.getUuid(),silindi:''}));
+}
+function konuSil_(v) {var e=bul_('KonuTakibi',v.id);guncelle_('KonuTakibi',e,{silindi:'1'});}
+function sablonKaydet_(v) {
+  var id=ogrenci_(v.ogrenciId).id,hafta=tarih_(v.hafta,'Hafta'),ad=metin_(v.ad,80,'Şablon adı');
+  if(pazartesi_(hafta)!==hafta)throw hata_('Geçersiz hafta.');
+  var list=program_(id,hafta,gunEkle_(hafta,6)).map(function(p){return {gun:Math.round((Date.parse(p.tarih)-Date.parse(hafta))/86400000),ders:p.ders,konu:p.konu,sureDk:p.sureDk};});
+  if(!list.length)throw hata_('Önce dolu bir haftalık program oluşturun.');
+  ekle_('PlanSablonlari',{id:Utilities.getUuid(),ad:ad,satirlar:JSON.stringify(list),silindi:'',olusturma:simdi_()});
+}
+function sablonUygula_(v) {
+  var id=ogrenci_(v.ogrenciId).id,hafta=tarih_(v.hafta,'Hafta'),s=bul_('PlanSablonlari',v.sablonId);
+  if(s.silindi==='1'||pazartesi_(hafta)!==hafta)throw hata_('Geçersiz şablon veya hafta.');
+  var list=JSON.parse(s.satirlar),dolu=Object.create(null);
+  tablo_('Program').filter(function(p){return p.ogrenciId===id;}).forEach(function(p){dolu[p.tarih+'|'+p.ders]=true;});
+  var yeni=[];
+  list.forEach(function(p){
+    var t=gunEkle_(hafta,p.gun),anahtar=t+'|'+p.ders;
+    if(!dolu[anahtar]){dolu[anahtar]=true;yeni.push({id:Utilities.getUuid(),ogrenciId:id,tarih:t,ders:p.ders,konu:p.konu,sureDk:p.sureDk,aciklama:'',tamamZamani:'',olusturma:simdi_()});}
+  });
+  if(!yeni.length)throw hata_('Bu haftada şablon için boş saat kalmadı.');
+  ekleCok_('Program',yeni);
+  return {adet:yeni.length};
 }
