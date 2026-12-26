@@ -310,7 +310,9 @@ main.ogrenci-program{max-width:1460px}
 .sonuc-form .sonuc-sayilar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .sonuc-form .dugme{font-size:11px;padding:5px;white-space:normal}
 .sonuc-ozet{display:block;font-size:11px;color:#17603c;margin-top:5px;line-height:1.5}
-.ogrenci-cizelge .sonuc-form{min-width:125px}
+/* Sonuç formu dersin tüm hücreyi kaplayan tıklama alanından ayrı kalmalı. */
+.ogrenci-cizelge .ders-tik:has(+ .sonuc-form){position:relative}
+.ogrenci-cizelge .sonuc-form{position:relative;z-index:1;min-width:125px}
 .gelisim-metrikler{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
 .gelisim-metrik{background:#f2f7fb;border:1px solid #dce5ee;border-radius:12px;padding:13px;display:grid;gap:5px}
 .gelisim-metrik strong{font-size:24px;color:#183454}.gelisim-metrik small{color:#53677e}
