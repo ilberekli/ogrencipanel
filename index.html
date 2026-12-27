@@ -409,6 +409,37 @@ main.ogrenci-program{max-width:1460px}
 .pd-kurulum-ic label input{width:100%;min-width:0;font-size:.85rem}
 .pd-ayar-extra button[data-kurulum]{white-space:normal;line-height:1.25}
 @media(max-width:680px){.pd-kurulum-ic{padding:16px;gap:12px}}
+
+/* PDRota konu havuzu */
+#editor{width:min(1450px,97vw)}
+.planCalisma{display:grid;grid-template-columns:292px minmax(0,1fr);min-height:0;overflow:hidden}
+.planHavuz{display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--kart);border-right:1px solid var(--cizgi);min-width:0;min-height:0;overflow:auto}
+.planSinavlar{display:flex;gap:6px}
+.planSinavlar button{flex:1;border:1px solid var(--cizgi);background:var(--kart);border-radius:8px;padding:8px;cursor:pointer;font-weight:700}
+.planSinavlar button[aria-pressed=true]{background:var(--ana);color:white;border-color:var(--ana)}
+.planKonular{flex:1 1 140px;min-height:100px;overflow:auto;overscroll-behavior:contain}
+.planKonular details{border:1px solid var(--cizgi);border-radius:8px;margin:4px 0;padding:6px 9px}
+.planKonular summary{padding:4px 0;min-height:0;line-height:1.4}
+.planKonular details[open]>summary{margin-bottom:6px}
+.planKonuListe{display:grid;gap:4px;padding-bottom:4px}
+.planKonu{display:grid;grid-template-columns:15px minmax(0,1fr) 14px;gap:5px;text-align:left;align-items:center;padding:7px 5px;border:1px solid var(--cizgi);border-radius:6px;background:var(--zemin);cursor:grab;line-height:1.3;font-size:.85rem}
+.planKonu[aria-pressed=true]{border-color:var(--ana);background:var(--ana-acik)}
+.planTut{color:var(--soluk);font-size:1rem}.planDurum{display:block;color:var(--soluk);font-size:.73rem}
+.planSecim{display:grid;gap:7px;border-top:1px solid var(--cizgi);padding-top:9px}
+.planSecim strong{overflow-wrap:anywhere;font-size:.9rem}
+.planHedef{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.planSecim input,.planSecim select,.planHavuz input{padding:6px;font-size:14px}
+.planSecim .dugme{padding:8px}
+#planBilgi{font-size:.8rem;min-height:2.3em}
+.planGovde textarea.planBirak,.planGovde textarea.planEklendi{outline:2px solid var(--ana);outline-offset:-2px;background:var(--ana-acik)}
+.pd-koyu .planBas,.pd-koyu .planSon{background:var(--kart);color:var(--yazi)}
+@media(max-width:760px){
+ .planCalisma{display:block;overflow:auto;overscroll-behavior:contain}
+ .planHavuz{border-right:0;border-bottom:1px solid var(--cizgi);padding:10px;overflow:visible}
+ .planKonular{flex:auto;max-height:230px;min-height:0}
+ .planHavuz input,.planSecim input,.planSecim select{font-size:16px}
+ .planKonu{min-height:44px}.planGovde{overflow:auto;max-height:52vh}
+}
 </style>
 </head>
 <body>
@@ -1071,36 +1102,543 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
       }).join('')+'</tr>';
     }).join('')+'</tbody></table>';
   }
+
+  // Planlama amaçlı YKS konu başlıkları; resmi kazanım listesi yerine geçmez.
+  var PLAN_KONULARI={
+  "TYT": {
+    "Türkçe": [
+      "Sözcükte Anlam",
+      "Cümlede Anlam",
+      "Paragrafta Anlam",
+      "Paragrafın Yapısı",
+      "Anlatım Biçimleri ve Düşünceyi Geliştirme Yolları",
+      "Ses Bilgisi",
+      "Yazım Kuralları",
+      "Noktalama İşaretleri",
+      "Sözcükte Yapı",
+      "İsimler",
+      "Sıfatlar",
+      "Zamirler",
+      "Zarflar",
+      "Edat, Bağlaç ve Ünlem",
+      "Fiiller",
+      "Ek Fiil",
+      "Fiilimsiler",
+      "Fiilde Çatı",
+      "Sözcük Grupları",
+      "Cümlenin Ögeleri",
+      "Cümle Türleri",
+      "Anlatım Bozuklukları"
+    ],
+    "Matematik": [
+      "Temel Kavramlar",
+      "Sayı Basamakları",
+      "Bölme ve Bölünebilme",
+      "EBOB ve EKOK",
+      "Rasyonel Sayılar",
+      "Basit Eşitsizlikler",
+      "Mutlak Değer",
+      "Üslü Sayılar",
+      "Köklü Sayılar",
+      "Çarpanlara Ayırma",
+      "Oran ve Orantı",
+      "Birinci Dereceden Denklemler",
+      "Sayı Problemleri",
+      "Kesir Problemleri",
+      "Yaş Problemleri",
+      "Yüzde, Kâr ve Zarar Problemleri",
+      "Karışım Problemleri",
+      "Hareket Problemleri",
+      "İşçi ve Havuz Problemleri",
+      "Grafik ve Tablo Problemleri",
+      "Rutin Olmayan Problemler",
+      "Kümeler",
+      "Kartezyen Çarpım",
+      "Mantık",
+      "Fonksiyonlar",
+      "Polinomlar",
+      "Permütasyon",
+      "Kombinasyon",
+      "Binom",
+      "Olasılık",
+      "Veri ve İstatistik"
+    ],
+    "Geometri": [
+      "Doğruda Açılar",
+      "Üçgende Açılar",
+      "Dik ve Özel Üçgenler",
+      "İkizkenar ve Eşkenar Üçgenler",
+      "Üçgende Alan",
+      "Üçgende Benzerlik",
+      "Üçgende Açıortay",
+      "Üçgende Kenarortay",
+      "Üçgende Kenar-Açı Bağıntıları",
+      "Çokgenler",
+      "Dörtgenler",
+      "Yamuk",
+      "Paralelkenar",
+      "Eşkenar Dörtgen ve Deltoid",
+      "Dikdörtgen",
+      "Kare",
+      "Çemberde Açılar",
+      "Çemberde Uzunluk",
+      "Dairede Alan",
+      "Analitik Geometri",
+      "Katı Cisimler"
+    ],
+    "Fizik": [
+      "Fizik Bilimine Giriş",
+      "Madde ve Özellikleri",
+      "Hareket ve Kuvvet",
+      "İş, Güç ve Enerji",
+      "Isı, Sıcaklık ve Genleşme",
+      "Elektrostatik",
+      "Elektrik Akımı ve Devreler",
+      "Manyetizma",
+      "Basınç",
+      "Kaldırma Kuvveti",
+      "Dalgalar",
+      "Optik"
+    ],
+    "Kimya": [
+      "Kimya Bilimi",
+      "Atom ve Periyodik Sistem",
+      "Kimyasal Türler Arası Etkileşimler",
+      "Maddenin Hâlleri",
+      "Doğa ve Kimya",
+      "Kimyanın Temel Kanunları",
+      "Mol Kavramı",
+      "Kimyasal Hesaplamalar",
+      "Karışımlar",
+      "Asitler, Bazlar ve Tuzlar",
+      "Kimya Her Yerde"
+    ],
+    "Biyoloji": [
+      "Canlıların Ortak Özellikleri",
+      "Canlıların Temel Bileşenleri",
+      "Hücre ve Organeller",
+      "Hücre Zarından Madde Geçişi",
+      "Canlıların Sınıflandırılması",
+      "Mitoz ve Eşeysiz Üreme",
+      "Mayoz ve Eşeyli Üreme",
+      "Kalıtım",
+      "Ekosistem Ekolojisi",
+      "Güncel Çevre Sorunları"
+    ],
+    "Tarih": [
+      "Tarih ve Zaman",
+      "İnsanlığın İlk Dönemleri",
+      "Orta Çağ'da Dünya",
+      "İlk ve Orta Çağlarda Türk Dünyası",
+      "İslam Medeniyetinin Doğuşu",
+      "Türklerin İslamiyet’i Kabulü",
+      "Selçuklu Türkiyesi",
+      "Beylikten Devlete Osmanlı",
+      "Dünya Gücü Osmanlı",
+      "Osmanlı Kültür ve Medeniyeti",
+      "Değişen Dünya ve Osmanlı",
+      "Uluslararası İlişkilerde Denge Stratejisi",
+      "Devrimler Çağı",
+      "XX. Yüzyıl Başlarında Osmanlı",
+      "Millî Mücadele",
+      "Atatürk İlke ve İnkılapları",
+      "İki Savaş Arası Dönem"
+    ],
+    "Coğrafya": [
+      "Doğa ve İnsan",
+      "Dünya'nın Şekli ve Hareketleri",
+      "Coğrafi Konum",
+      "Harita Bilgisi",
+      "Atmosfer ve İklim",
+      "İç Kuvvetler",
+      "Dış Kuvvetler",
+      "Su, Toprak ve Bitki",
+      "Nüfus",
+      "Göç",
+      "Yerleşme",
+      "Ekonomik Faaliyetler",
+      "Bölgeler",
+      "Ulaşım",
+      "Doğal Afetler ve Çevre"
+    ],
+    "Felsefe": [
+      "Felsefeyi Tanıma",
+      "Felsefi Düşünce",
+      "Varlık Felsefesi",
+      "Bilgi Felsefesi",
+      "Bilim Felsefesi",
+      "Ahlak Felsefesi",
+      "Din Felsefesi",
+      "Siyaset Felsefesi",
+      "Sanat Felsefesi",
+      "Felsefe Tarihi"
+    ],
+    "Din Kültürü": [
+      "Bilgi ve İnanç",
+      "Din ve İslam",
+      "İslam ve İbadet",
+      "Gençlik ve Değerler",
+      "Gönül Coğrafyamız",
+      "Allah-İnsan İlişkisi",
+      "Hz. Muhammed",
+      "İslam Düşüncesinde Yorumlar",
+      "Din ve Hayat",
+      "Ahlaki Tutum ve Davranışlar",
+      "Din, Kültür ve Medeniyet"
+    ]
+  },
+  "AYT": {
+    "Matematik": [
+      "Temel Kavramlar ve Sayılar",
+      "Üslü ve Köklü İfadeler",
+      "Çarpanlara Ayırma",
+      "Denklem ve Eşitsizlikler",
+      "Kümeler ve Mantık",
+      "Fonksiyonlar",
+      "Polinomlar",
+      "İkinci Dereceden Denklemler",
+      "Karmaşık Sayılar",
+      "İkinci Dereceden Eşitsizlikler",
+      "Parabol",
+      "Permütasyon ve Kombinasyon",
+      "Binom",
+      "Olasılık",
+      "Trigonometri",
+      "Üstel ve Logaritmik Fonksiyonlar",
+      "Diziler",
+      "Limit",
+      "Süreklilik",
+      "Türev",
+      "Türev Uygulamaları",
+      "Belirsiz İntegral",
+      "Belirli İntegral",
+      "İntegralle Alan Hesabı"
+    ],
+    "Geometri": [
+      "Üçgenler",
+      "Çokgenler ve Dörtgenler",
+      "Çember ve Daire",
+      "Doğrunun Analitiği",
+      "Çemberin Analitiği",
+      "Dönüşüm Geometrisi",
+      "Katı Cisimler",
+      "Uzay Geometri"
+    ],
+    "Fizik": [
+      "Vektörler",
+      "Bağıl Hareket",
+      "Newton'un Hareket Yasaları",
+      "Bir Boyutta Sabit İvmeli Hareket",
+      "İki Boyutta Hareket",
+      "İş, Enerji ve Güç",
+      "İtme ve Momentum",
+      "Tork ve Denge",
+      "Kütle Merkezi",
+      "Basit Makineler",
+      "Elektriksel Kuvvet ve Alan",
+      "Elektriksel Potansiyel",
+      "Düzgün Elektrik Alan ve Sığa",
+      "Manyetik Alan ve Kuvvet",
+      "Elektromanyetik İndüksiyon",
+      "Alternatif Akım",
+      "Transformatörler",
+      "Çembersel Hareket",
+      "Dönme ve Yuvarlanma",
+      "Açısal Momentum",
+      "Kütle Çekimi ve Kepler Yasaları",
+      "Basit Harmonik Hareket",
+      "Dalga Mekaniği",
+      "Elektromanyetik Dalgalar",
+      "Atom Fiziği",
+      "Radyoaktivite",
+      "Modern Fizik",
+      "Modern Fiziğin Teknolojideki Uygulamaları"
+    ],
+    "Kimya": [
+      "Modern Atom Teorisi",
+      "Gazlar",
+      "Sıvı Çözeltiler ve Derişim",
+      "Koligatif Özellikler",
+      "Çözünürlük",
+      "Kimyasal Tepkimelerde Enerji",
+      "Kimyasal Tepkimelerde Hız",
+      "Kimyasal Denge",
+      "Asit-Baz Dengesi",
+      "Çözünürlük Dengesi",
+      "Kimya ve Elektrik",
+      "Karbon Kimyasına Giriş",
+      "Hidrokarbonlar",
+      "Organik Bileşikler",
+      "Enerji Kaynakları ve Bilimsel Gelişmeler"
+    ],
+    "Biyoloji": [
+      "Sinir Sistemi",
+      "Endokrin Sistem",
+      "Duyu Organları",
+      "Destek ve Hareket Sistemi",
+      "Sindirim Sistemi",
+      "Dolaşım Sistemi",
+      "Bağışıklık Sistemi",
+      "Solunum Sistemi",
+      "Üriner Sistem",
+      "Üreme Sistemi ve Embriyonik Gelişim",
+      "Komünite Ekolojisi",
+      "Popülasyon Ekolojisi",
+      "Nükleik Asitler ve Genetik Şifre",
+      "Protein Sentezi",
+      "Genetik Mühendisliği ve Biyoteknoloji",
+      "ATP ve Enerji",
+      "Fotosentez",
+      "Kemosentez",
+      "Hücresel Solunum",
+      "Bitki Biyolojisi",
+      "Canlılar ve Çevre"
+    ],
+    "Edebiyat": [
+      "Güzel Sanatlar ve Edebiyat",
+      "Metin Türleri",
+      "Şiir Bilgisi",
+      "Edebi Sanatlar",
+      "İslamiyet Öncesi Türk Edebiyatı",
+      "Geçiş Dönemi Türk Edebiyatı",
+      "Halk Edebiyatı",
+      "Divan Edebiyatı",
+      "Tanzimat Edebiyatı",
+      "Servetifünun Edebiyatı",
+      "Fecriati Edebiyatı",
+      "Millî Edebiyat",
+      "Cumhuriyet Dönemi Şiiri",
+      "Cumhuriyet Dönemi Roman ve Hikâyesi",
+      "Cumhuriyet Dönemi Tiyatrosu",
+      "Cumhuriyet Dönemi Öğretici Metinler",
+      "Dünya Edebiyatı",
+      "Edebî Akımlar"
+    ],
+    "Tarih": [
+      "Tarih ve Zaman",
+      "İlk Çağ Uygarlıkları",
+      "İlk Türk Devletleri",
+      "İslam Tarihi ve Medeniyeti",
+      "Türk-İslam Devletleri",
+      "Selçuklu Türkiyesi",
+      "Osmanlı Kuruluş Dönemi",
+      "Osmanlı Yükselme Dönemi",
+      "Osmanlı Devlet Teşkilatı ve Medeniyeti",
+      "Değişim Çağında Osmanlı",
+      "Osmanlı Modernleşmesi",
+      "Devrimler ve Uluslararası İlişkiler",
+      "XX. Yüzyıl Başlarında Osmanlı",
+      "I. Dünya Savaşı",
+      "Millî Mücadele",
+      "Atatürkçülük ve Türk İnkılabı",
+      "Atatürk Dönemi Türk Dış Politikası",
+      "İki Savaş Arası Dönem",
+      "II. Dünya Savaşı",
+      "Soğuk Savaş Dönemi",
+      "Yumuşama Dönemi",
+      "Küreselleşen Dünya"
+    ],
+    "Coğrafya": [
+      "Biyoçeşitlilik",
+      "Ekosistemler ve Madde Döngüleri",
+      "Nüfus Politikaları",
+      "Şehirler ve Etki Alanları",
+      "Türkiye'de Nüfus ve Yerleşme",
+      "Ekonomik Faaliyetler",
+      "Türkiye'de Tarım",
+      "Hayvancılık",
+      "Madenler ve Enerji Kaynakları",
+      "Sanayi",
+      "Ulaşım",
+      "Ticaret",
+      "Turizm",
+      "Bölgeler ve Bölgesel Kalkınma",
+      "Ülkeler ve Küresel Ticaret",
+      "Kültür Bölgeleri",
+      "Jeopolitik Konum",
+      "Uluslararası Örgütler",
+      "Çevre Sorunları",
+      "Doğal Afetler",
+      "Sürdürülebilirlik"
+    ],
+    "Felsefe": [
+      "Felsefi Düşünce",
+      "Varlık Felsefesi",
+      "Bilgi Felsefesi",
+      "Bilim Felsefesi",
+      "Ahlak Felsefesi",
+      "Din Felsefesi",
+      "Siyaset Felsefesi",
+      "Sanat Felsefesi",
+      "MÖ 6. Yüzyıl – MS 2. Yüzyıl Felsefesi",
+      "MS 2. – 15. Yüzyıl Felsefesi",
+      "15. – 17. Yüzyıl Felsefesi",
+      "18. – 19. Yüzyıl Felsefesi",
+      "20. Yüzyıl Felsefesi"
+    ],
+    "Psikoloji": [
+      "Psikoloji Bilimini Tanıyalım",
+      "Psikolojinin Temel Süreçleri",
+      "Öğrenme",
+      "Bellek",
+      "Düşünme ve Zekâ",
+      "Ruh Sağlığı",
+      "Kişilik",
+      "Sosyal Psikoloji"
+    ],
+    "Sosyoloji": [
+      "Sosyolojiye Giriş",
+      "Birey ve Toplum",
+      "Toplumsal Yapı",
+      "Toplumsal Etkileşim",
+      "Toplumsal Değişme ve Gelişme",
+      "Toplum ve Kültür",
+      "Toplumsal Kurumlar"
+    ],
+    "Mantık": [
+      "Mantığa Giriş",
+      "Klasik Mantık",
+      "Kavram ve Terim",
+      "Önerme",
+      "Akıl Yürütme ve Kıyas",
+      "Mantık ve Dil",
+      "Sembolik Mantık",
+      "Önermeler Mantığı",
+      "Niceleme Mantığı"
+    ],
+    "Din Kültürü": [
+      "İnanç ve İbadet",
+      "Dünya ve Ahiret",
+      "Kur'an'a Göre Hz. Muhammed",
+      "Kur'an'da Temel Kavramlar",
+      "İnançla İlgili Meseleler",
+      "Yahudilik ve Hristiyanlık",
+      "İslam ve Bilim",
+      "Anadolu'da İslam",
+      "İslam Düşüncesinde Tasavvufi Yorumlar",
+      "Güncel Dinî Meseleler",
+      "Hint ve Çin Dinleri"
+    ]
+  }
+};
+  var planSecim=null, planSinav='TYT', planSuruklenen=null;
+  function planHavuz(){
+    return '<aside class="planHavuz" aria-label="Konu havuzu"><h3>YKS konu havuzu</h3><div class="planSinavlar" role="group" aria-label="Sınav">'+['TYT','AYT'].map(function(x){return '<button type="button" data-plan-sinav="'+x+'" aria-pressed="'+(x===planSinav)+'">'+x+'</button>';}).join('')+'</div>'+
+      '<label>Konularda ara<input type="search" id="planAra" placeholder="Örn. Paragraf, türev…"></label><div id="planKonular" class="planKonular"></div>'+
+      '<div class="planSecim"><strong id="planSecili">Bir konu seçin</strong><label>Görev türü<select id="planTur">'+['Soru çözümü','Konu anlatımı','Tekrar','Video ders','Deneme'].map(function(x){return secenek(x,x);}).join('')+'</select></label>'+
+      '<label id="planSoruAlan">Soru hedefi (isteğe bağlı)<input id="planSoru" type="number" min="1" max="10000" step="1" placeholder="Örn. 40"></label>'+
+      '<div class="planHedef"><label>Gün<select id="planGun">'+GUNLER.map(function(g,j){return secenek(String(j),g);}).join('')+'</select></label><label>Saat<select id="planSaat"></select></label></div>'+
+      '<button type="button" class="dugme" data-plan-ekle disabled>Çizelgeye ekle</button><p class="soluk" id="planBilgi" role="status" aria-live="polite">Konuyu boş bir saate sürükleyin veya gün ve saat seçip ekleyin.</p></div></aside>';
+  }
+  function planKonuDurum(x){
+    var kayit=(taslak.konular||[]).find(function(r){
+      return aramaMetni(r.ders||'')===aramaMetni(x.ders)&&
+        (aramaMetni(r.konu||'')===aramaMetni(x.konu)||aramaMetni(r.konu||'')===aramaMetni(x.sinav+' '+x.konu));
+    });
+    return kayit?({tamam:'Tamamlandı',calisiyor:'Çalışılıyor',bekliyor:'Çalışılacak'}[kayit.durum]||''):'';
+  }
+  function planKonulariCiz(){
+    var ara=aramaMetni(editor.querySelector('#planAra').value.trim());
+    var h=Object.keys(PLAN_KONULARI[planSinav]).map(function(d){
+      var list=PLAN_KONULARI[planSinav][d].filter(function(t){return !ara||aramaMetni(d+' '+t).includes(ara);});
+      if(!list.length)return '';
+      return '<details'+(ara?' open':'')+'><summary>'+k(d)+' <small>('+list.length+')</small></summary><div class="planKonuListe">'+list.map(function(t){
+        var x={sinav:planSinav,ders:d,konu:t},durum=planKonuDurum(x),secili=planSecim&&planSecim.sinav===x.sinav&&planSecim.ders===d&&planSecim.konu===t;
+        return '<button type="button" draggable="true" class="planKonu" data-plan-konu="'+k(JSON.stringify(x))+'" aria-pressed="'+!!secili+'"><span aria-hidden="true" class="planTut">⠿</span><span>'+k(t)+(durum?'<small class="planDurum">'+k(durum)+'</small>':'')+'</span><span aria-hidden="true">+</span></button>';
+      }).join('')+'</div></details>';
+    }).join('');
+    editor.querySelector('#planKonular').innerHTML=h||'<p class="soluk">Aramanıza uygun konu yok.</p>';
+  }
+  function planSec(x){
+    planSecim=x;
+    editor.querySelector('#planSecili').textContent=x.sinav+' '+x.ders+' · '+x.konu;
+    editor.querySelectorAll('[data-plan-konu]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.planKonu===JSON.stringify(x)));});
+    planSaatleri();
+  }
+  function planSaatleri(){
+    var gun=editor.querySelector('#planGun'),saat=editor.querySelector('#planSaat');
+    if(!gun||!saat)return;
+    var once=saat.value,j=Number(gun.value);
+    var bos=Array.from(editor.querySelectorAll('textarea[data-i][data-j="'+j+'"]')).filter(function(el){return !el.disabled&&!el.value.trim();});
+    saat.innerHTML=bos.length?bos.map(function(el){return secenek(el.dataset.i,saatler[Number(el.dataset.i)],once);}).join(''):'<option value="">Boş saat yok</option>';
+    saat.disabled=!bos.length;
+    editor.querySelector('[data-plan-ekle]').disabled=!planSecim||!bos.length||yaziyor;
+  }
+  function planMetin(x){
+    var tur=editor.querySelector('#planTur').value,soru=editor.querySelector('#planSoru');
+    if(tur==='Soru çözümü'&&(!soru.validity.valid))throw Error('Soru hedefi 1–10000 arasında tam sayı olmalı.');
+    return x.sinav+' '+x.ders+' — '+x.konu+' · '+tur+(tur==='Soru çözümü'&&soru.value?' ('+soru.value+' soru)':'');
+  }
+  function planKonuEkle(el,x){
+    if(yaziyor||!taslak||!el||!x)return;
+    var bilgi=editor.querySelector('#planBilgi');
+    if(el.disabled||el.value.trim()){bilgi.textContent='Bu saat dolu veya tamamlanmış. Boş bir saat seçin.';return;}
+    try{
+      var metin=planMetin(x);
+      if(metin.length>el.maxLength)throw Error('Görev metni çok uzun; elle kısaltarak ekleyebilirsiniz.');
+      el.value=metin;kirli=true;planSay();planSaatleri();
+      bilgi.textContent=GUNLER[Number(el.dataset.j)]+' '+saatler[Number(el.dataset.i)]+' saatine eklendi.';
+      el.classList.add('planEklendi');setTimeout(function(){el.classList.remove('planEklendi');},900);
+    }catch(err){bilgi.textContent=err.message;}
+  }
+  function planSurukleTemizle(){editor.querySelectorAll('.planBirak').forEach(function(x){x.classList.remove('planBirak');});}
+  editor.addEventListener('dragstart',function(e){
+    var b=e.target.closest('[data-plan-konu]');if(!b||yaziyor)return;
+    planSuruklenen=JSON.parse(b.dataset.planKonu);planSec(planSuruklenen);
+    e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('text/plain',planSuruklenen.konu);
+  });
+  editor.addEventListener('dragover',function(e){
+    if(!planSuruklenen)return;
+    var el=e.target.closest('textarea[data-i]');
+    planSurukleTemizle();
+    if(el){e.preventDefault();e.dataTransfer.dropEffect=el.disabled||el.value.trim()?'none':'copy';if(!el.disabled&&!el.value.trim())el.classList.add('planBirak');}
+  });
+  editor.addEventListener('drop',function(e){
+    if(!planSuruklenen)return;
+    var el=e.target.closest('textarea[data-i]');
+    if(el){e.preventDefault();planKonuEkle(el,planSuruklenen);}
+    planSuruklenen=null;planSurukleTemizle();
+  });
+  editor.addEventListener('dragend',function(){planSuruklenen=null;planSurukleTemizle();});
+  editor.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches('.planHavuz input'))e.preventDefault();});
+  editor.addEventListener('change',function(e){
+    if(e.target.id==='planGun')planSaatleri();
+    if(e.target.id==='planTur')editor.querySelector('#planSoruAlan').hidden=e.target.value!=='Soru çözümü';
+  });
   function planAc(v){
-    taslak=v;kirli=false;
-    editor.innerHTML='<form id="haftaForm"><div class="planBas"><div><h2>'+k(adBul(v))+' · Haftalık program</h2><p class="soluk">'+haftaAdi(v)+' · Her dolu kutu bir günlük hedef olur. Gri okul saatlerine de yazabilirsiniz.</p></div><button type="button" class="dugme ikinci" data-vazgec>Kapat</button></div>'+
-      '<div class="planGovde">'+cizelge(v,true)+'</div><div class="planSon"><div id="planHata" role="alert"></div><span id="planToplam"></span><button type="button" class="dugme ikinci" data-planpdf>PDF oluştur</button><button class="dugme" id="planKaydet">Haftayı kaydet</button></div></form>';
-    planSay();editor.showModal();editor.querySelector('.planGovde').scrollTop=0;
+    taslak=v;kirli=false;planSecim=null;planSinav='TYT';planSuruklenen=null;
+    editor.innerHTML='<form id="haftaForm" novalidate><div class="planBas"><div><h2>'+k(adBul(v))+' · Haftalık program</h2><p class="soluk">'+haftaAdi(v)+' · Konu seçin veya çizelgeye elle yazın. Gri okul saatleri de düzenlenebilir.</p></div><button type="button" class="dugme ikinci" data-vazgec>Kapat</button></div>'+
+      '<div class="planCalisma">'+planHavuz()+'<div class="planGovde">'+cizelge(v,true)+'</div></div><div class="planSon"><div id="planHata" role="alert"></div><span id="planToplam"></span><button type="button" class="dugme ikinci" data-planpdf>PDF oluştur</button><button class="dugme" id="planKaydet">Haftayı kaydet</button></div></form>';
+    planKonulariCiz();planSaatleri();planSay();editor.showModal();editor.querySelector('.planGovde').scrollTop=0;
   }
   function satirlariAl(){
     var sonuc=[], m=izgara(taslak,taslak.program);
     editor.querySelectorAll('textarea[data-i]').forEach(function(el){
       var i=+el.dataset.i,j=+el.dataset.j, p=m.h[i][j],metin=el.value.trim();
       if(p&&p.tamamZamani){sonuc.push(p);return;}
-      if(metin)sonuc.push({id:el.dataset.id,tarih:gunEkle(taslak.hafta,j),ders:saatler[i],konu:metin,sureDk:i<10?40:60,aciklama:''});
+      if(metin)sonuc.push({id:el.dataset.id,tarih:gunEkle(taslak.hafta,j),ders:saatler[i],konu:metin,sureDk:p?p.sureDk:(i<10?40:60),aciklama:p?p.aciklama:''});
     });
     return sonuc;
   }
   function planSay(){
     var s=satirlariAl(false);
-    editor.querySelector('#planToplam').textContent=s.length+' görev · '+(sure(s.reduce(function(a,p){return a+Number(p.sureDk);},0))||'0 dk');
+    var soru=s.reduce(function(a,p){var m=String(p.konu||'').match(/\bSoru çözümü \((\d+) soru\)$/);return a+(m?Number(m[1]):0);},0);
+    editor.querySelector('#planToplam').textContent=s.length+' görev · '+(sure(s.reduce(function(a,p){return a+Number(p.sureDk);},0))||'0 dk')+(soru?' · '+soru+' planlanan soru':'');
   }
   function kapat(force){
     if(!force && (yaziyor || (kirli&&!confirm('Kaydedilmemiş değişiklikler silinsin mi?'))))return;
     editor.close();editor.innerHTML='';taslak=null;kirli=false;
   }
   editor.oncancel=function(e){e.preventDefault();kapat(false);};
-  editor.oninput=function(){kirli=true;planSay();};
+  editor.oninput=function(e){if(e.target.id==='planAra'){planKonulariCiz();return;}if(e.target.matches('textarea[data-i]')){kirli=true;planSay();planSaatleri();}};
   editor.onclick=function(e){
     if(yaziyor)return;
     var b=e.target.closest('button');if(!b)return;
     var d=b.dataset;
     if('vazgec' in d)return kapat(false);
+    if(d.planSinav){planSinav=d.planSinav;planSecim=null;editor.querySelector('#planAra').value='';editor.querySelector('#planSecili').textContent='Bir konu seçin';editor.querySelectorAll('[data-plan-sinav]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.planSinav===planSinav));});planKonulariCiz();planSaatleri();return;}
+    if(d.planKonu){planSec(JSON.parse(d.planKonu));return;}
+    if('planEkle' in d){var i=editor.querySelector('#planSaat').value,j=editor.querySelector('#planGun').value;if(i!=='')planKonuEkle(editor.querySelector('textarea[data-i="'+i+'"][data-j="'+j+'"]'),planSecim);return;}
     if('planpdf' in d){
       try{pdfYap(taslak,satirlariAl(true));}catch(err){editor.querySelector('#planHata').textContent=err.message;}
     }
@@ -1115,7 +1653,7 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
       if(!liste.length&&!sil)throw Error('En az bir kutuya hedef yazın.');
       if(sil&&!confirm(sil+' kayıtlı görev kaldırılacak. Devam edilsin mi?'))return;
       yaziyor=true;bekleyen++;C.surum++;buton.textContent='Kaydediliyor…';
-      editor.querySelectorAll('button,input:not(:disabled),textarea:not(:disabled)').forEach(function(x){x.dataset.gecici='1';x.disabled=true;});
+      editor.querySelectorAll('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled)').forEach(function(x){x.dataset.gecici='1';x.disabled=true;});
       var yanit=await cagir('haftaKaydet',{ogrenciId:v.ogrenci.id,hafta:v.hafta,onceki:v.program,satirlar:liste},istenen());
       C.zaman={};delete C.detay[v.ogrenci.id];gelen(yanit.gorunum,true);
       kapat(true);duyur('Haftalık program kaydedildi.');
@@ -1128,7 +1666,7 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
     }finally{
       if(yaziyor){
         yaziyor=false;bekleyen=Math.max(0,bekleyen-1);buton.textContent='Haftayı kaydet';
-        editor.querySelectorAll('[data-gecici]').forEach(function(x){x.disabled=false;delete x.dataset.gecici;});
+        editor.querySelectorAll('[data-gecici]').forEach(function(x){x.disabled=false;delete x.dataset.gecici;});planSaatleri();
         if(D.ben && !D.ben.sifreDegismeli)ciz();
       }
     }
@@ -1222,7 +1760,7 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
 
     var bilgiler = p ? '<p>' + k(p.okul) + ' · ' + k(p.sinif) + ' · Başlangıç: ' + tarih(p.baslangicTarihi) + '</p><p class="metin"><strong>Hedefi:</strong> ' + k(p.hedef) + '</p>' : '<p class="soluk">Öğrenci bilgilerini henüz girmedi.</p>';
 
-    var program = '<section class="kart plan" id="haftaplan"><div class="satir"><h2 class="genis">Haftalık ders programı</h2><button type="button" class="dugme" data-plan>Çizelgeyi doldur</button><button type="button" class="dugme ikinci" data-pdf>PDF oluştur</button></div>' + haftaTablosu(v, true) +
+    var program = '<section class="kart plan" id="haftaplan"><div class="satir"><h2 class="genis">Haftalık ders programı</h2><button type="button" class="dugme" data-plan>Programı düzenle</button><button type="button" class="dugme ikinci" data-pdf>PDF oluştur</button></div>' + haftaTablosu(v, true) +
       (v.program.length ? '<div>' + islem('programKopyala', { ogrenciId: o.id, hafta: v.hafta }, 'Bu haftayı sonraki haftaya kopyala') + '</div>' : '') +
       ders + '</section>';
 
