@@ -415,7 +415,7 @@ main.ogrenci-program{max-width:1460px}
 .planCalisma{display:grid;grid-template-columns:292px minmax(0,1fr);min-height:0;overflow:hidden}
 .planHavuz{display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--kart);border-right:1px solid var(--cizgi);min-width:0;min-height:0;overflow:auto}
 .planSinavlar{display:flex;gap:6px}
-.planSinavlar button{flex:1;border:1px solid var(--cizgi);background:var(--kart);border-radius:8px;padding:8px;cursor:pointer;font-weight:700}
+.planSinavlar button{flex:1;min-width:0;border:1px solid var(--cizgi);background:var(--kart);border-radius:8px;padding:8px 5px;cursor:pointer;font-weight:700;line-height:1.2;min-height:44px}.planSinavlar button[data-plan-sinav="11. Sınıf Maarif"]{flex:2.15;font-size:.85rem}
 .planSinavlar button[aria-pressed=true]{background:var(--ana);color:white;border-color:var(--ana)}
 .planKonular{flex:1 1 140px;min-height:100px;overflow:auto;overscroll-behavior:contain}
 .planKonular details{border:1px solid var(--cizgi);border-radius:8px;margin:4px 0;padding:6px 9px}
@@ -1521,9 +1521,215 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
     ]
   }
 };
+  // 2026-2027 TYMM 11. sınıf: MEB içerik çerçevelerinden planlama için özetlenmiş başlıklar.
+  // https://tymm.meb.gov.tr/ogretim-programlari/ortaogretim (Psikoloji, Sosyoloji 1 ve Mantık seçmelidir.)
+  PLAN_KONULARI["11. Sınıf Maarif"]={
+  "Matematik": [
+    "İki nicel değişkenli veriler",
+    "Serpme diyagramı ve korelasyon",
+    "İki değişkenli veri araştırmalarını değerlendirme",
+    "Dörtgenlerin özellikleri",
+    "Özel dörtgenler ve aralarındaki ilişkiler",
+    "Çokgenler ve dışbükey çokgenler",
+    "Çokgen problemleri",
+    "Trigonometrik fonksiyonlar ve grafikler",
+    "Trigonometrik denklemler ve problemler",
+    "Üstel fonksiyonlar",
+    "Üstel fonksiyonların tersi",
+    "Logaritmik fonksiyonlar",
+    "Üstel-logaritmik denklemler ve eşitsizlikler",
+    "Bileşke fonksiyonlar",
+    "Fonksiyonlarda dört işlem"
+  ],
+  "Fizik": [
+    "Serbest düşme",
+    "İki boyutta sabit ivmeli hareket (atışlar)",
+    "Newton'un hareket yasaları",
+    "Sürtünme kuvveti",
+    "Limit hız",
+    "Çembersel hareket",
+    "Elektriksel kuvvet ve elektrik alan",
+    "Manyetik alan ve manyetik kuvvet",
+    "Elektromanyetik indüksiyon",
+    "Transformatörler",
+    "Işık şiddeti, akısı ve aydınlanma",
+    "Düzlem aynalar",
+    "Küresel aynalar",
+    "Işığın kırılması ve tam yansıma",
+    "Görünür derinlik",
+    "Fiber optik",
+    "Prizmalar",
+    "Mercekler"
+  ],
+  "Kimya": [
+    "Tepkimelerde enerji değişimi",
+    "Maddelerin enerji kaynağı olarak kullanımı",
+    "Bağ enerjisi ve tepkime entalpisi",
+    "Standart oluşum entalpisi",
+    "Kimyasal tepkimelerin gerçekleşme koşulları",
+    "Ortalama tepkime hızının hesaplanması",
+    "Tepkime hızını etkileyen faktörler",
+    "Tek basamaklı tepkimelerde hız denklemi",
+    "Tersinir tepkimeler, fiziksel ve kimyasal denge",
+    "Denge sabiti ve tepkime oranı",
+    "Kimyasal dengeyi etkileyen faktörler",
+    "Suyun otoiyonizasyonu",
+    "Asit-baz teorileri",
+    "Asit ve bazların kuvveti",
+    "Asit-baz çözeltilerinde pH hesapları",
+    "Nötralleşme tepkimeleri",
+    "Asit-baz titrasyonu",
+    "Asidik ve bazik ürünlerin seçimi",
+    "Molar çözünürlük ve çözünürlük çarpımı",
+    "Çözünürlüğe etki eden faktörler",
+    "Yeşil hidrojen ve fermantasyon",
+    "Nanoteknolojinin yararları ve riskleri",
+    "Mikroplastik ve nanoplastiklerin etkileri"
+  ],
+  "Biyoloji": [
+    "Canlılarda uyaran ve tepki",
+    "Bitki hormonları",
+    "Bitkilerde tropizma ve nasti",
+    "Reseptörler ve uyaran çeşitleri",
+    "Nöron yapısı, impuls ve sinaps",
+    "Duyu organları",
+    "Hayvanlarda sinir sistemleri",
+    "İnsan sinir sistemi",
+    "Refleksler",
+    "Kemik, eklem ve kasların hareketteki rolü",
+    "Kasların kasılma mekanizması ve kontrolü",
+    "Doğal ve kazanılmış bağışıklık",
+    "Aktif-pasif bağışıklık ve alerji",
+    "Homeostazi ve canlılar için önemi",
+    "Canlılarda homeostatik yapılar",
+    "Pozitif ve negatif geri bildirim",
+    "Sinir ve endokrin sistemin homeostazideki rolü",
+    "Dolaşım sistemi ve homeostazi",
+    "Solunum sistemi ve homeostazi",
+    "Boşaltım sistemi ve homeostazi",
+    "Sistemlerin birlikte çalışması",
+    "Homeostazi bozuklukları ve sağlık"
+  ],
+  "Edebiyat": [
+    "Bir Diyeceğim Var! — Karagöz ve geleneksel Türk tiyatrosu",
+    "Bir Diyeceğim Var! — Mektup ve dilekçe",
+    "Bir Diyeceğim Var! — Sözlü iletişim engelleri",
+    "Bir Diyeceğim Var! — İletişim araçları ve e-posta",
+    "Kültür Yolculuğu — Türk dünyası hikâyesi ve anı",
+    "Kültür Yolculuğu — Orhun Abideleri ve Dîvânu Lugâti’t-Türk",
+    "Kültür Yolculuğu — Âşık atışması ve halk şiiri",
+    "Kültür Yolculuğu — Türk kültürü ve gezi izlenimleri",
+    "Yaşamın İzinde — Roman",
+    "Yaşamın İzinde — Biyografi ve tezkire",
+    "Yaşamın İzinde — Mülakat ve radyo tiyatrosu",
+    "Yaşamın İzinde — Diyalog yazma",
+    "Hayatın Aynası — Tiyatro",
+    "Hayatın Aynası — Küçürek hikâye",
+    "Hayatın Aynası — Belgesel ve canlandırma",
+    "Hayatın Aynası — Yazma çalışması"
+  ],
+  "Tarih": [
+    "1683–1789 Osmanlı siyasi ve askerî gelişmeleri",
+    "Lale Devri ve toplumsal değişim",
+    "Lizbon ve İstanbul depremlerinin tarihsel etkileri",
+    "Sanayi Devrimi ve dönüşüm",
+    "Fransız İhtilali ve etkileri",
+    "1789–1908 Osmanlı siyasi, askerî ve idari gelişmeleri",
+    "Osmanlı'da bilim, sanat ve teknoloji (1789–1908)",
+    "Osmanlı'da sanayileşme girişimleri",
+    "1908–1918 Osmanlı siyasi ve askerî gelişmeleri",
+    "Kitlesel göç ve salgınlar (1908–1918)",
+    "Osmanlı'nın insanlık tarihine katkıları"
+  ],
+  "Coğrafya": [
+    "Coğrafya bilimi ve mekânsal sorunlar",
+    "Web tabanlı CBS",
+    "Su kaynakları",
+    "Türkiye'nin su kaynakları ve etkileri",
+    "Yerleşmelerin mekânsal düzeni",
+    "Yerleşmelerin etki alanları",
+    "Tarım ve gıda güvencesi",
+    "Sürdürülebilir tarım",
+    "Stratejik ve kritik madenler",
+    "Enerji kaynakları",
+    "Sanayileşmenin mekânsal etkileri",
+    "Gezegen sınırları",
+    "Küresel iklim değişikliği",
+    "Türkiye'de sürdürülebilir su kullanımı",
+    "Türkiye'nin kültürel hinterlandı",
+    "Örnek ülkelerde tarımsal üretim",
+    "Örnek ülkelerde sanayileşme",
+    "Örnek ülkelerde madencilik",
+    "Örnek ülkelerde enerji kaynakları"
+  ],
+  "Felsefe": [
+    "Çevre ve insan ilişkisi",
+    "Çevre etiği",
+    "Teknoloji ve insan hayatı",
+    "Teknoloji ve yabancılaşma",
+    "Teknoloji ve değerler",
+    "Akıl-inanç ilişkisi",
+    "Akıl ve inanç üzerine görüşler",
+    "Edebiyat ve felsefe ilişkisi",
+    "Edebî unsurlarla felsefi düşünme",
+    "Hayatın anlamı ve mutluluk",
+    "Varoluş ve kendi olma",
+    "Hayatın anlamı üzerine felsefi görüşler",
+    "Hukuk ve insan",
+    "Doğal hukuk ve pozitif hukuk",
+    "Ahlak-hukuk ilişkisi"
+  ],
+  "Din Kültürü": [
+    "İnsan ve kader",
+    "Akıl, irade ve sorumluluk",
+    "Kader konusunda Kur'an'dan mesajlar",
+    "Din, felsefe ve bilim",
+    "Din ve sanat",
+    "Din-bilim-sanat konusunda Kur'an'dan mesajlar",
+    "Medeniyetin oluşumu",
+    "İslam medeniyetinin izleri",
+    "İslam medeniyetinin bugünü ve geleceği",
+    "Medeniyet konusunda Kur'an'dan mesajlar",
+    "İnançla ilgili felsefi yaklaşımlar",
+    "Kötülük problemi",
+    "Yeni dinî hareketler ve din istismarı",
+    "İnanç konusunda Kur'an'dan mesajlar",
+    "Yahudilik",
+    "Hristiyanlık"
+  ],
+  "İngilizce": [
+    "School Life & Education",
+    "Classroom Life & Learning",
+    "Personal Life & Well-Being",
+    "Family Life & Home",
+    "Life in the Neighbourhood, City & Social Life",
+    "Life in the World & Culture",
+    "Life in Nature & Global Problems",
+    "Life in the Universe & Future"
+  ],
+  "Psikoloji": [
+    "Psikoloji ile tanışma",
+    "Gelişimi anlamak",
+    "Nasıl öğreniriz?",
+    "Bireysel ve sosyal uyum"
+  ],
+  "Sosyoloji": [
+    "Sosyolojinin doğuşu",
+    "Türkiye'de modernleşme ve sosyoloji",
+    "Kültür ve toplumsal yapı",
+    "Toplumsal kurumlar",
+    "Güncel sosyolojik meseleler"
+  ],
+  "Mantık": [
+    "Mantığın doğası",
+    "Aristotelesçi mantık",
+    "Sembolik mantık",
+    "Mantık çeşitleri ve uygulamaları"
+  ]
+};
   var planSecim=null, planSinav='TYT', planSuruklenen=null;
   function planHavuz(){
-    return '<aside class="planHavuz" aria-label="Konu havuzu"><h3>YKS konu havuzu</h3><div class="planSinavlar" role="group" aria-label="Sınav">'+['TYT','AYT'].map(function(x){return '<button type="button" data-plan-sinav="'+x+'" aria-pressed="'+(x===planSinav)+'">'+x+'</button>';}).join('')+'</div>'+
+    return '<aside class="planHavuz" aria-label="Konu havuzu"><h3>Konu havuzu</h3><div class="planSinavlar" role="group" aria-label="Müfredat">'+['TYT','AYT','11. Sınıf Maarif'].map(function(x){return '<button type="button" data-plan-sinav="'+x+'" aria-pressed="'+(x===planSinav)+'">'+x+'</button>';}).join('')+'</div>'+
       '<label>Konularda ara<input type="search" id="planAra" placeholder="Örn. Paragraf, türev…"></label><div id="planKonular" class="planKonular"></div>'+
       '<div class="planSecim"><strong id="planSecili">Bir konu seçin</strong><label>Görev türü<select id="planTur">'+['Soru çözümü','Konu anlatımı','Tekrar','Video ders','Deneme'].map(function(x){return secenek(x,x);}).join('')+'</select></label>'+
       '<label id="planSoruAlan">Soru hedefi (isteğe bağlı)<input id="planSoru" type="number" min="1" max="10000" step="1" placeholder="Örn. 40"></label>'+
@@ -1805,8 +2011,8 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
 
 
   /* Akademik gelişim: veriler sunucuda, öğrenci yalnızca kendi kayıtlarını girer. */
-  var DERS_ADLARI=['Türkçe','Matematik','Geometri','Fen Bilimleri','Fizik','Kimya','Biyoloji','Edebiyat','Tarih','Coğrafya','Felsefe','Din Kültürü','İngilizce','Sosyal Bilgiler','Diğer'];
-  function dersTahmin(p){var t=(p.konu||'').toLocaleLowerCase('tr');return DERS_ADLARI.find(function(x){return t.indexOf(x.toLocaleLowerCase('tr'))>=0;})||'';}
+  var DERS_ADLARI=['Türkçe','Matematik','Geometri','Fen Bilimleri','Fizik','Kimya','Biyoloji','Edebiyat','Tarih','Coğrafya','Felsefe','Din Kültürü','İngilizce','Sosyal Bilgiler','Psikoloji','Sosyoloji','Mantık','Diğer'];
+  function dersTahmin(p){var t=(p.konu||'').toLocaleLowerCase('tr');var m=t.match(/^11\. sınıf maarif (.+?) — /);if(m){var kesin=DERS_ADLARI.find(function(x){return x.toLocaleLowerCase('tr')===m[1];});if(kesin)return kesin;}return DERS_ADLARI.find(function(x){return t.indexOf(x.toLocaleLowerCase('tr'))>=0;})||'';}
   function dersSec(v){return '<label>Ders<select name="ders" required>'+secenek('','Seçin',v)+DERS_ADLARI.map(function(x){return secenek(x,x,v);}).join('')+(v&&DERS_ADLARI.indexOf(v)<0?secenek(v,v,v):'')+'</select></label>';}
   function soruAlanlari(v){v=v||{};return '<div class="sonuc-sayilar">'+alan('toplam','Soru','type="number" min="1" max="10000" step="1" required',v.toplam)+alan('dogru','Doğru','type="number" min="0" max="10000" step="1" required',v.dogru)+alan('yanlis','Yanlış','type="number" min="0" max="10000" step="1" required',v.yanlis)+alan('bos','Boş','type="number" min="0" max="10000" step="1" required',v.toplam==null?'':v.toplam-v.dogru-v.yanlis)+'</div>';}
   function sonucOzet(r){return '<small class="sonuc-ozet">'+k(r.ders)+' · '+r.toplam+' soru · '+r.dogru+'D / '+r.yanlis+'Y / '+(r.toplam-r.dogru-r.yanlis)+'B</small>';}
