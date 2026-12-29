@@ -396,9 +396,9 @@ function yeniKullaniciAdi_(d, kendiId) {
 
 /** Öğrencinin hesabı ve yalnızca kendi kayıtları kaldırılır. */
 function ogrenciSil_(v, ben) {
-  if (!ben || ben.rol !== 'ogretmen' || ben.kurucu === false || ben.kurucu === '0') throw hata_('Öğrenci silme yetkiniz yok.', 'YETKI');
+  if (!ben || ben.rol !== 'ogretmen' || String(ben.grup).indexOf('ekip:') === 0 || (typeof ekipKurucu_ === 'function' && !ekipKurucu_(ben))) throw hata_('Yalnızca kurucu yönetici öğrenci silebilir.', 'YETKI');
   var k = ogrenci_(v.id);
-  if (v.onayId !== k.id) throw hata_('Öğrenci silme işlemi onaylanmadı.');
+  if (v.onay !== '1' || v.kullaniciAdi !== k.kullaniciAdi) throw hata_('Silme onayı geçersiz. Listeyi yenileyip tekrar deneyin.');
   // Önce tüm ilgili kayıtları oku; eksik tablolar varsa yazma başlamadan hata yakalanır.
   var silinecek = Object.keys(TABLOLAR).filter(function(ad) {
     return ad === 'Profiller' || TABLOLAR[ad].indexOf('ogrenciId') >= 0;
@@ -409,8 +409,10 @@ function ogrenciSil_(v, ben) {
   });
   // Yarım kalan işlemde öğrenci giriş yapamaz; yönetici aynı silme işlemini tekrar çalıştırabilir.
   guncelle_('Kullanicilar', k, {aktif:'0',sifreSurum:String((Number(k.sifreSurum)||0)+1)});
+  SpreadsheetApp.flush();
   silinecek.forEach(function(x){silCok_(x.ad,x.kayitlar);});
   sil_('Kullanicilar', k);
+  CacheService.getScriptCache().remove(girisAnahtari_(k.kullaniciAdi));
   return {id:k.id};
 }
 
