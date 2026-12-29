@@ -936,7 +936,9 @@ function haftaKaydet_(v) {
   eski.forEach(function(p){
     var g=kalan[p.id];
     if(g && JSON.stringify(imza(g))===JSON.stringify(imza(p))) return;
-    if(p.tamamZamani) throw hata_('Tamamlanmış görev değiştirilemez.');
+    // Tamamlanan ders yalnızca öğretmenin açık kaldırma listesiyle silinebilir.
+    if(p.tamamZamani && (g || !Array.isArray(v.kaldirilanIds) || v.kaldirilanIds.indexOf(p.id)<0))
+      throw hata_('Tamamlanmış görev değiştirilemez.');
     if(!g) sil.push(p); else degisen.push([p,g]);
   });
   // Doğrulama bittikten sonra yeni haftanın tüm görevlerini tek blokta yaz.
