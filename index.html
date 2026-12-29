@@ -1021,7 +1021,7 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
       alan('sifre', 'Yeni şifre (boş bırakırsanız otomatik oluşturulur)', 'minlength="8" maxlength="100" autocomplete="off" autocapitalize="none" spellcheck="false"') +
       '<p class="soluk">Öğrenci bu şifreyle girince kendi şifresini belirler.</p><div><button class="dugme ikinci">Şifreyi yenile</button></div></form>' +
       ((D.ben.kurucu || D.ben.kurucu===undefined) ? '<div class="ogrenci-sil-alani">' +
-      islem('ogrenciSil',{id:o.id,onayId:o.id},'Öğrenciyi sil','sil','“'+o.ad+'” adlı öğrencinin hesabı, ders programı, denemeleri, hedefleri, notları, randevuları ve diğer kişisel kayıtları kalıcı olarak silinecek. Bu işlem geri alınamaz. Devam edilsin mi?')+'</div>' : '');
+      islem('ogrenciSil',{id:o.id,onay:'1',kullaniciAdi:o.kullaniciAdi},'Öğrenciyi sil','sil','“'+o.ad+'” adlı öğrencinin hesabı, ders programı, denemeleri, hedefleri, notları, randevuları ve diğer kişisel kayıtları kalıcı olarak silinecek. Bu işlem geri alınamaz. Devam edilsin mi?')+'</div>' : '');
   }
 
   function yonetimEkrani(v) {
