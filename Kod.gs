@@ -167,6 +167,7 @@ var EYLEMLER_ = {
   } },
   ogrenciEkle: { rol: 'ogretmen', yaz: true, calistir: ogrenciEkle_ },
   ogrenciGuncelle: { rol: 'ogretmen', yaz: true, calistir: ogrenciGuncelle_ },
+  ogrenciSil: { rol: 'ogretmen', yaz: true, calistir: ogrenciSil_ },
   ogrenciSifreSifirla: { rol: 'ogretmen', yaz: true, calistir: ogrenciSifreSifirla_ },
   notEkle: { rol: 'ogretmen', yaz: true, calistir: notEkle_ },
   notGuncelle: { rol: 'ogretmen', yaz: true, calistir: notGuncelle_ },
@@ -391,6 +392,26 @@ function yeniKullaniciAdi_(d, kendiId) {
   if (!/^[a-z0-9._-]{3,30}$/.test(ad)) throw hata_('Kullanıcı adı 3-30 karakter olmalı; yalnızca küçük harf (Türkçe harfsiz), rakam, nokta ve tire içerebilir.');
   if (tablo_('Kullanicilar').some(function (k) { return k.kullaniciAdi === ad && k.id !== kendiId; })) throw hata_('Bu kullanıcı adı zaten kullanılıyor.');
   return ad;
+}
+
+/** Öğrencinin hesabı ve yalnızca kendi kayıtları kaldırılır. */
+function ogrenciSil_(v, ben) {
+  if (!ben || ben.rol !== 'ogretmen' || ben.kurucu === false || ben.kurucu === '0') throw hata_('Öğrenci silme yetkiniz yok.', 'YETKI');
+  var k = ogrenci_(v.id);
+  if (v.onayId !== k.id) throw hata_('Öğrenci silme işlemi onaylanmadı.');
+  // Önce tüm ilgili kayıtları oku; eksik tablolar varsa yazma başlamadan hata yakalanır.
+  var silinecek = Object.keys(TABLOLAR).filter(function(ad) {
+    return ad === 'Profiller' || TABLOLAR[ad].indexOf('ogrenciId') >= 0;
+  }).map(function(ad) {
+    return {ad:ad, kayitlar:tabloyuOku_(ad).filter(function(x) {
+      return ad === 'Profiller' ? x.id === k.id : x.ogrenciId === k.id;
+    })};
+  });
+  // Yarım kalan işlemde öğrenci giriş yapamaz; yönetici aynı silme işlemini tekrar çalıştırabilir.
+  guncelle_('Kullanicilar', k, {aktif:'0',sifreSurum:String((Number(k.sifreSurum)||0)+1)});
+  silinecek.forEach(function(x){silCok_(x.ad,x.kayitlar);});
+  sil_('Kullanicilar', k);
+  return {id:k.id};
 }
 
 function ogrenciGuncelle_(v) {
