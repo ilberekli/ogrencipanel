@@ -137,6 +137,13 @@
 .cizelge textarea:focus{outline:2px solid #1761cb;outline-offset:-2px;background:white;min-height:75px}
 @media(max-width:700px){.cizelge{min-width:1150px}.cizelge textarea{font-size:16px}.cizelge th:first-child{width:86px}.planBas p{font-size:12px}}
 .hucre{width:100%;border:0;min-height:36px;background:transparent;cursor:pointer;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;padding:5px}
+.cizelge .planKutu{position:relative;min-height:36px}
+.cizelge .planKutu:has(.planSil:not([hidden])) :is(.hucre,textarea){padding-right:25px}
+.cizelge .planSil{position:absolute;right:1px;top:1px;width:24px;height:24px;min-height:0;min-width:0;padding:0;border:none;border-radius:50%;background:transparent;color:#ad3440;cursor:pointer;font:600 17px/24px system-ui;touch-action:manipulation}
+.cizelge .planSil[hidden]{display:none}
+.pd-koyu .cizelge .planSil{color:#ffacb3}
+.cizelge .planSil:hover,.cizelge .planSil:focus-visible{background:#ad3440;color:white}
+@media print{.cizelge .planSil{display:none}}
 .hucre:hover{background:#d4e8ff;box-shadow:inset 0 0 0 2px #3774cd}
 /* Öğrenciye öğretmenle aynı haftalık çizelge, yalnızca tamamlanma kontrolü. */
 main.ogrenci-program{max-width:1460px}
@@ -501,6 +508,8 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
         if (!sessiz) mesgul(-1);
         if (y && y.ok) return y;
         var e = new Error((y && y.hata) || 'Sunucudan yanıt alınamadı.');
+        if(eylem==='haftaKaydet' && e.message==='Tamamlanmış görev değiştirilemez.' && veri.kaldirilanIds && veri.kaldirilanIds.length)
+          e.message='Tamamlanan dersi kaldırmak için güncel Kod.gs sürümü Apps Script’te yayımlanmalı. Değişiklik kaydedilmedi.';
         e.kod = y && y.kod;
         throw e;
       }, function (e) { if (!sessiz) mesgul(-1); throw e; });
@@ -1096,9 +1105,11 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
           var gelecek=p.tarih>v.bugun;
           return '<td class="ders-hucre'+(done?' bitti':'')+'"><button type="button" class="ders-tik" data-ders-tik="'+k(p.id)+'" aria-pressed="'+!!done+'" aria-label="'+k(alan+' '+p.konu)+'"'+(gelecek?' disabled title="Dersin günü henüz gelmedi"':'')+' data-renk="'+konuRenk(p)+'"'+(done&&p.bekliyor?' data-yeni-tamam':'')+'>'+k(p.konu)+(done?' <span class="ders-isaret" aria-hidden="true">✓</span>':'')+'</button>'+(done&&v.gelisimSurum?sonucFormu(p):'')+'</td>';
         }
-        return '<td class="'+(done?'bitti':i<10&&j<5?'okul':'')+'">'+(yaz?
+        var sil=yaz||p?'<button type="button" class="planSil" '+(yaz?'data-kutu-sil':'data-haftadan-sil="'+k(p.id)+'"')+
+          ' aria-label="'+k(alan+' dersini kaldır')+'" title="Dersi kaldır"'+(p?'':' hidden')+'>×</button>':'';
+        return '<td class="'+(done?'bitti':i<10&&j<5?'okul':'')+'"><div class="planKutu">'+(yaz?
           '<textarea data-i="'+i+'" data-j="'+j+'" data-id="'+k(p&&p.id)+'" maxlength="150" aria-label="'+alan+'" '+(done?'disabled title="Tamamlandı"':'')+'>'+k(p&&p.konu)+'</textarea>':
-          '<button type="button" class="hucre" aria-label="'+alan+' '+k(p&&p.konu)+'" data-plan data-konum="'+i+'-'+j+'">'+k(p&&p.konu)+'</button>')+(done?'<small>✓ '+k(done.slice(11,16))+'</small>':'')+(!yaz&&p&&done&&p.sonuc?sonucOzet(p.sonuc):'')+'</td>';
+          '<button type="button" class="hucre" aria-label="'+alan+' '+k(p&&p.konu)+'" data-plan data-konum="'+i+'-'+j+'">'+k(p&&p.konu)+'</button>')+sil+'</div>'+(done?'<small>✓ '+k(done.slice(11,16))+'</small>':'')+(!yaz&&p&&done&&p.sonuc?sonucOzet(p.sonuc):'')+'</td>';
       }).join('')+'</tr>';
     }).join('')+'</tbody></table>';
   }
@@ -2144,7 +2155,7 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
     try{
       var metin=planMetin(x);
       if(metin.length>el.maxLength)throw Error('Görev metni çok uzun; elle kısaltarak ekleyebilirsiniz.');
-      el.value=metin;kirli=true;planSay();planSaatleri();
+      el.value=metin;el.nextElementSibling.hidden=false;kirli=true;planSay();planSaatleri();
       bilgi.textContent=GUNLER[Number(el.dataset.j)]+' '+saatler[Number(el.dataset.i)]+' saatine eklendi.';
       el.classList.add('planEklendi');setTimeout(function(){el.classList.remove('planEklendi');},900);
     }catch(err){bilgi.textContent=err.message;}
@@ -2179,10 +2190,16 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
       '<div class="planCalisma">'+planHavuz()+'<div class="planGovde">'+cizelge(v,true)+'</div></div><div class="planSon"><div id="planHata" role="alert"></div><span id="planToplam"></span><button type="button" class="dugme ikinci" data-planpdf>PDF oluştur</button><button class="dugme" id="planKaydet">Haftayı kaydet</button></div></form>';
     planKonulariCiz();planSaatleri();planSay();editor.showModal();editor.querySelector('.planGovde').scrollTop=0;
   }
+  function haftaVerisi(v,liste){
+    var kalan=new Set(liste.map(function(p){return p.id;}));
+    return {ogrenciId:v.ogrenci.id,hafta:v.hafta,onceki:v.program,satirlar:liste,
+      kaldirilanIds:v.program.filter(function(p){return !kalan.has(p.id);}).map(function(p){return p.id;})};
+  }
   function satirlariAl(){
     var sonuc=[], m=izgara(taslak,taslak.program);
     editor.querySelectorAll('textarea[data-i]').forEach(function(el){
       var i=+el.dataset.i,j=+el.dataset.j, p=m.h[i][j],metin=el.value.trim();
+      if(el.dataset.kaldirildi)p=null;
       if(p&&p.tamamZamani){sonuc.push(p);return;}
       if(metin)sonuc.push({id:el.dataset.id,tarih:gunEkle(taslak.hafta,j),ders:saatler[i],konu:metin,sureDk:p?p.sureDk:(i<10?40:60),aciklama:p?p.aciklama:''});
     });
@@ -2198,11 +2215,23 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
     editor.close();editor.innerHTML='';taslak=null;kirli=false;
   }
   editor.oncancel=function(e){e.preventDefault();kapat(false);};
-  editor.oninput=function(e){if(e.target.id==='planAra'){planKonulariCiz();return;}if(e.target.matches('textarea[data-i]')){kirli=true;planSay();planSaatleri();}};
+  editor.oninput=function(e){if(e.target.id==='planAra'){planKonulariCiz();return;}if(e.target.matches('textarea[data-i]')){e.target.nextElementSibling.hidden=!e.target.value.trim();kirli=true;planSay();planSaatleri();}};
   editor.onclick=function(e){
     if(yaziyor)return;
     var b=e.target.closest('button');if(!b)return;
     var d=b.dataset;
+    if('kutuSil' in d){
+      var alan=b.previousElementSibling, hucre=b.closest('td');
+      if(!alan.value.trim())return;
+      alan.value='';alan.dataset.id='';alan.dataset.kaldirildi='1';
+      alan.disabled=false;alan.removeAttribute('title');b.hidden=true;
+      hucre.classList.remove('bitti');
+      hucre.classList.toggle('okul',+alan.dataset.i<10&&+alan.dataset.j<5);
+      var tik=hucre.querySelector('small');if(tik)tik.remove();
+      kirli=true;planSay();planSaatleri();alan.focus();
+      editor.querySelector('#planBilgi').textContent='Ders kaldırıldı. Değişikliği uygulamak için haftayı kaydedin.';
+      return;
+    }
     if('vazgec' in d)return kapat(false);
     if(d.planSinav){planSinav=d.planSinav;planSecim=null;editor.querySelector('#planAra').value='';editor.querySelector('#planSecili').textContent='Bir konu seçin';editor.querySelectorAll('[data-plan-sinav]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.planSinav===planSinav));});planKonulariCiz();planSaatleri();return;}
     if(d.planKonu){planSec(JSON.parse(d.planKonu));return;}
@@ -2217,12 +2246,12 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
     hata.textContent='';
     try{
       var liste=satirlariAl(true);
-      var sil=v.program.filter(function(p){return !liste.some(function(s){return s.id===p.id;});}).length;
+      var veri=haftaVerisi(v,liste),sil=veri.kaldirilanIds.length;
       if(!liste.length&&!sil)throw Error('En az bir kutuya hedef yazın.');
-      if(sil&&!confirm(sil+' kayıtlı görev kaldırılacak. Devam edilsin mi?'))return;
+      if(sil&&!confirm(sil+' kayıtlı ders kaldırılacak.'+(v.program.some(function(p){return p.tamamZamani&&veri.kaldirilanIds.includes(p.id);})?' Kaldırılan derslerin tamamlanma bilgileri ve sonuçları raporlarda görünmeyecek.':'')+' Devam edilsin mi?'))return;
       yaziyor=true;bekleyen++;C.surum++;buton.textContent='Kaydediliyor…';
       editor.querySelectorAll('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled)').forEach(function(x){x.dataset.gecici='1';x.disabled=true;});
-      var yanit=await cagir('haftaKaydet',{ogrenciId:v.ogrenci.id,hafta:v.hafta,onceki:v.program,satirlar:liste},istenen());
+      var yanit=await cagir('haftaKaydet',veri,istenen());
       C.zaman={};delete C.detay[v.ogrenci.id];gelen(yanit.gorunum,true);
       kapat(true);duyur('Haftalık program kaydedildi.');
     }catch(err){
@@ -2745,6 +2774,12 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
       D.sonucAcik.delete(d.sonucKapat); ciz('sonucKaydet|'+d.sonucKapat);
     } else if (d.dersTik) {
       if (D.ben && D.ben.rol==='ogrenci' && !b.disabled) calistir('programTikle',{id:d.dersTik,tamam:b.getAttribute('aria-pressed')!=='true'});
+    } else if (d.haftadanSil) {
+      if(bekleyen||!eldeki())return duyur('Kayıtların tamamlanmasını bekleyin.');
+      var mevcut=haftali(eldeki()),dersKaydi=mevcut.program.find(function(p){return p.id===d.haftadanSil;});
+      if(!dersKaydi)return duyur('Program değişmiş. Haftayı yenileyin.');
+      if(!confirm(GUNLER[gunNo(dersKaydi.tarih)]+' '+dersKaydi.ders+' · '+dersKaydi.konu+'\nBu ders programdan kaldırılsın mı?'+(dersKaydi.tamamZamani?'\nTamamlanma bilgisi ve varsa sonuçları raporlarda görünmeyecek.':'')))return;
+      calistir('haftaKaydet',haftaVerisi(mevcut,mevcut.program.filter(function(p){return p.id!==dersKaydi.id;})));
     } else if ('plan' in d || 'pdf' in d || d.atla==='gorev') {
       if (bekleyen || !eldeki()) return duyur('Kayıtların tamamlanmasını bekleyin.');
       var hafta=haftali(eldeki());
