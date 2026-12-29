@@ -52,6 +52,8 @@
   .dugme { background: var(--ana); color: #fff; border: 1px solid var(--ana); border-radius: 8px; padding: 9px 16px; cursor: pointer; font-weight: 600; }
   .dugme.ikinci { background: transparent; color: var(--ana); }
   .dugme.kucuk { padding: 4px 10px; font-size: .9rem; font-weight: 500; }
+  .ogrenci-sil-alani{border-top:1px solid var(--cizgi);padding-top:12px;margin-top:12px;display:flex;justify-content:flex-end}
+  .ogrenci-sil-alani .dugme.sil{border:1px solid var(--kirmizi);background:var(--kirmizi-acik);min-height:40px}
   .dugme.sil { background: transparent; color: var(--kirmizi); border-color: transparent; }
   button:disabled { opacity: .55; cursor: default; }
   .bag { background: none; border: 0; padding: 0; color: var(--ana); font-weight: 600; cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
@@ -510,6 +512,7 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
         var e = new Error((y && y.hata) || 'Sunucudan yanıt alınamadı.');
         if(eylem==='haftaKaydet' && e.message==='Tamamlanmış görev değiştirilemez.' && veri.kaldirilanIds && veri.kaldirilanIds.length)
           e.message='Tamamlanan dersi kaldırmak için güncel Kod.gs sürümü Apps Script’te yayımlanmalı. Değişiklik kaydedilmedi.';
+        if(eylem==='ogrenciSil' && e.message==='Bilinmeyen işlem.') e.message='Öğrenciyi silmek için güncel Kod.gs sürümü Apps Script’te yayımlanmalı. Kayıtlar silinmedi.';
         e.kod = y && y.kod;
         throw e;
       }, function (e) { if (!sessiz) mesgul(-1); throw e; });
@@ -1016,7 +1019,9 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
       '<div><button class="dugme">Bilgileri kaydet</button></div></form>' +
       '<form data-form="ogrenciSifreSifirla" data-onay="Öğrencinin mevcut şifresi geçersiz olacak. Devam edilsin mi?">' + gizli('id', o.id) + '<h3>Şifre yenile</h3>' +
       alan('sifre', 'Yeni şifre (boş bırakırsanız otomatik oluşturulur)', 'minlength="8" maxlength="100" autocomplete="off" autocapitalize="none" spellcheck="false"') +
-      '<p class="soluk">Öğrenci bu şifreyle girince kendi şifresini belirler.</p><div><button class="dugme ikinci">Şifreyi yenile</button></div></form>';
+      '<p class="soluk">Öğrenci bu şifreyle girince kendi şifresini belirler.</p><div><button class="dugme ikinci">Şifreyi yenile</button></div></form>' +
+      ((D.ben.kurucu || D.ben.kurucu===undefined) ? '<div class="ogrenci-sil-alani">' +
+      islem('ogrenciSil',{id:o.id,onayId:o.id},'Öğrenciyi sil','sil','“'+o.ad+'” adlı öğrencinin hesabı, ders programı, denemeleri, hedefleri, notları, randevuları ve diğer kişisel kayıtları kalıcı olarak silinecek. Bu işlem geri alınamaz. Devam edilsin mi?')+'</div>' : '');
   }
 
   function yonetimEkrani(v) {
@@ -2642,7 +2647,7 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
 
   /* ---------- Olaylar ---------- */
 
-  var MESAJ = { profilKaydet: 'Bilgiler kaydedildi.', sifreDegistir: 'Şifreniz değiştirildi.', programTikle: '', giris: '', ogrenciEkle: 'Hesap oluşturuldu.', ogrenciSifreSifirla: 'Şifre yenilendi.' };
+  var MESAJ = { profilKaydet: 'Bilgiler kaydedildi.', sifreDegistir: 'Şifreniz değiştirildi.', programTikle: '', giris: '', ogrenciEkle: 'Hesap oluşturuldu.', ogrenciSifreSifirla: 'Şifre yenilendi.', ogrenciSil: 'Öğrenci ve kayıtları silindi.' };
 
   /**
    * Sonucu belli olan işlemler ekranda hemen gösterilir, kayıt arkada yapılır.
@@ -2682,6 +2687,12 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
     if (eylem === 'giris' || eylem === 'sifreDegistir') { sakla(sonuc.token); D.ben = sonuc.ben; D.sayfa = ''; D.hafta = ''; }
     if (eylem === 'profilKaydet') { D.ben.profilEksik = false; D.ben.ad = veri.adSoyad; }
     if (['ogrenciEkle','ogrenciSifreSifirla','ekipEkle','ekipSifre'].includes(eylem)) D.yeniHesap = sonuc;
+    if (eylem === 'ogrenciSil') {
+      delete C.detay[veri.id];
+      D.yeniHesap=null;D.acik='';D.arama='';
+      if(D.sayfa==='ogrenci'&&D.ogrenciId===veri.id){D.sayfa='yonetim';D.ogrenciId='';D.hafta='';}
+      C.ozet=null;
+    }
     if (eylem === 'ogrenciGuncelle' || eylem === 'ogrenciSifreSifirla') D.acik = veri.id;
     if (eylem === 'programKopyala') D.hafta = sonuc.hafta;
     if (eylem === 'sonucKaydet') D.sonucAcik.delete(veri.id);
@@ -2711,7 +2722,7 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
       if (oturum !== D.oturumNo) return null;
       // Sıradaki ara yanıtın görünümü zaten kullanılmayacak.
       var ara = bekleyen > 1 && (eylem === 'programTikle');
-      return cagir(eylem, veri, ara ? null : istenen());
+      return cagir(eylem, veri, eylem==='ogrenciSil' ? {eylem:'ogretmenOzet'} : ara ? null : istenen());
     });
     kuyruk = is.catch(function () {});
     function bitti(y, e) {
@@ -2793,6 +2804,7 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
       bolum.scrollIntoView({block:'start'});
       bolum.querySelector('textarea[name=metin],input[name=ders],input[name=baslik],input[name=saat]').focus({preventScroll:true});
     } else if (d.islem) {
+      if(d.islem==='ogrenciSil' && bekleyen)return duyur('Kayıtların tamamlanmasını bekleyin.');
       if (d.onay && !window.confirm(d.onay)) return;
       calistir(d.islem, JSON.parse(d.veri), b);
     } else if (d.git) git(d.git);
