@@ -421,7 +421,7 @@ main.ogrenci-program{max-width:1460px}
 
 /* PDRota konu havuzu */
 #editor{width:min(1450px,97vw)}
-.planCalisma{display:grid;grid-template-columns:292px minmax(0,1fr);min-height:0;overflow:hidden}
+.planCalisma{display:grid;grid-template-columns:clamp(340px,32vw,430px) minmax(0,1fr);min-height:0;overflow:hidden}
 .planHavuz{display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--kart);border-right:1px solid var(--cizgi);min-width:0;min-height:0;overflow:auto}
 .planSinavlar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;flex-shrink:0}
 .planSinavlar button{grid-column:span 3;min-width:0;border:1px solid var(--cizgi);background:var(--kart);border-radius:8px;padding:8px 5px;cursor:pointer;font-weight:700;line-height:1.2;min-height:44px}.planSinavlar button[data-plan-sinav$="Maarif"]{grid-column:span 2;font-size:.85rem;padding:5px 2px;text-wrap:balance}
@@ -432,20 +432,46 @@ main.ogrenci-program{max-width:1460px}
 .planKonular details[open]>summary{margin-bottom:6px}
 .planKonuListe{display:grid;gap:4px;padding-bottom:4px}
 .planKonu{display:grid;grid-template-columns:15px minmax(0,1fr) 14px;gap:5px;text-align:left;align-items:center;padding:7px 5px;border:1px solid var(--cizgi);border-radius:6px;background:var(--zemin);cursor:grab;line-height:1.3;font-size:.85rem}
+.konu-sekmeler{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
+.konu-sekmeler button,.planSinavlar button{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.konu-sekmeler button{padding:10px 6px;border:1px solid var(--cizgi);border-radius:10px;background:var(--kart);font-weight:700;min-width:0;cursor:pointer}
+.konu-sekmeler button[aria-pressed=true]{border-color:var(--ana);background:var(--ana-acik)}
+.konu-ilerleme{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;font-size:.73rem;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.konu-sutun{display:block;position:relative;width:8px;height:23px;border:1px solid #6dac8a;border-radius:2px;background:#dcebe1;overflow:hidden}
+.konu-sutun i{display:block;position:absolute;bottom:0;left:0;width:100%;background:#159447}
+.konu-sekmeler .konu-ilerleme{color:#176b3e}
+.pd-koyu .konu-sekmeler .konu-ilerleme{color:#87e2ab}
+.konu-dersler{display:grid;gap:8px}
+.konu-dersler details{border:1px solid var(--cizgi);border-radius:10px;padding:8px 12px;background:var(--kart)}
+.konu-dersler summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
+.konu-dersler summary:before{content:'›';font-size:1.2em;color:var(--soluk)}
+.konu-dersler details[open]>summary:before{content:'⌄'}
+.konu-dersler summary strong{flex:1}
+.konu-tik-listesi{display:grid;gap:4px;margin:6px 0}
+.konu-tik-satir{display:flex;align-items:center;gap:10px;text-align:left;width:100%;min-height:39px;border:1px solid var(--cizgi);border-radius:7px;padding:6px 10px;background:var(--kart);color:var(--yazi)}
+button.konu-tik-satir{cursor:pointer}
+.konu-tik-kutu{width:21px;height:21px;border:1px solid var(--cizgi);border-radius:5px;flex-shrink:0;display:grid;place-items:center;font-weight:800;color:white}
+.konu-tik-satir.tamam .konu-tik-kutu{background:#159447;border-color:#159447}
+.konu-tik-satir.tamam .konu-metni,.planKonu.konu-bitti .konu-metni{text-decoration:line-through;color:var(--soluk)}
+.konu-tik-satir.tamam{background:var(--zemin)}
+.konu-tik-satir:disabled{opacity:.7;cursor:wait}
+.konu-eskiler{margin-top:15px}
+@media(max-width:650px){.konu-sekmeler{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.konu-sekmeler button{grid-column:span 3}.konu-sekmeler button:nth-child(n+3){grid-column:span 2;padding:9px 3px;font-size:.83rem}.konu-tik-satir{min-height:44px}}
 .planKonu[aria-pressed=true]{border-color:var(--ana);background:var(--ana-acik)}
 .planTut{color:var(--soluk);font-size:1rem}.planDurum{display:block;color:var(--soluk);font-size:.73rem}
-.planSecim{display:grid;gap:7px;border-top:1px solid var(--cizgi);padding-top:9px}
+.planSecim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;flex-shrink:0}
 .planSecim strong{overflow-wrap:anywhere;font-size:.9rem}
 .planHedef{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.planSecim input,.planSecim select,.planHavuz input{padding:6px;font-size:14px}
+.planSecim input,.planSecim select,.planHavuz input{padding:6px;font-size:14px;width:100%;min-width:0}
+.planSecim [hidden]{display:none}
 .planSecim .dugme{padding:8px}
-#planBilgi{font-size:.8rem;min-height:2.3em}
+#planBilgi{font-size:.75rem;line-height:1.3;margin:0;flex-shrink:0}
 .planGovde textarea.planBirak,.planGovde textarea.planEklendi{outline:2px solid var(--ana);outline-offset:-2px;background:var(--ana-acik)}
 .pd-koyu .planBas,.pd-koyu .planSon{background:var(--kart);color:var(--yazi)}
 @media(max-width:760px){
  .planCalisma{display:block;overflow:auto;overscroll-behavior:contain}
  .planHavuz{border-right:0;border-bottom:1px solid var(--cizgi);padding:10px;overflow:visible}
- .planKonular{flex:auto;max-height:230px;min-height:0}
+ .planKonular{flex:auto;max-height:46dvh;min-height:0}
  .planHavuz input,.planSecim input,.planSecim select{font-size:16px}
  .planKonu{min-height:44px}.planGovde{overflow:auto;max-height:52vh}
 }
@@ -2106,47 +2132,60 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
   ]
 };
   var planSecim=null, planSinav='TYT', planSuruklenen=null;
-  function planHavuz(){
-    return '<aside class="planHavuz" aria-label="Konu havuzu"><h3>Konu havuzu</h3><div class="planSinavlar" role="group" aria-label="Müfredat">'+Object.keys(PLAN_KONULARI).map(function(x){return '<button type="button" data-plan-sinav="'+x+'" aria-pressed="'+(x===planSinav)+'">'+x+'</button>';}).join('')+'</div>'+
-      '<label>Konularda ara<input type="search" id="planAra" placeholder="Örn. Paragraf, türev…"></label><div id="planKonular" class="planKonular"></div>'+
-      '<div class="planSecim"><strong id="planSecili">Bir konu seçin</strong><label>Görev türü<select id="planTur">'+['Soru çözümü','Konu anlatımı','Tekrar','Video ders','Deneme'].map(function(x){return secenek(x,x);}).join('')+'</select></label>'+
-      '<label id="planSoruAlan">Soru hedefi (isteğe bağlı)<input id="planSoru" type="number" min="1" max="10000" step="1" placeholder="Örn. 40"></label>'+
-      '<div class="planHedef"><label>Gün<select id="planGun">'+GUNLER.map(function(g,j){return secenek(String(j),g);}).join('')+'</select></label><label>Saat<select id="planSaat"></select></label></div>'+
-      '<button type="button" class="dugme" data-plan-ekle disabled>Çizelgeye ekle</button><p class="soluk" id="planBilgi" role="status" aria-live="polite">Konuyu boş bir saate sürükleyin veya gün ve saat seçip ekleyin.</p></div></aside>';
+  // Tek konu havuzu hem haftalık planlamada hem müfredat takibinde kullanılır.
+  var konuSekmeleri=Object.create(null);
+  function konuAnahtar(d,t){return aramaMetni(String(d||'').trim())+'\u001f'+aramaMetni(String(t||'').trim());}
+  function konuAd(x){return x.sinav+' '+x.konu;}
+  function konuKayitHaritasi(kayitlar){
+    var nitelikli=Object.create(null),ham=Object.create(null),adet=Object.create(null),eslesen=new Set();
+    Object.keys(PLAN_KONULARI).forEach(function(s){Object.keys(PLAN_KONULARI[s]).forEach(function(d){PLAN_KONULARI[s][d].forEach(function(t){
+      var key=konuAnahtar(d,t);adet[key]=(adet[key]||0)+1;
+    });});});
+    (kayitlar||[]).forEach(function(r){var a=konuAnahtar(r.ders,r.konu);if(!ham[a])ham[a]=r;});
+    Object.keys(PLAN_KONULARI).forEach(function(s){Object.keys(PLAN_KONULARI[s]).forEach(function(d){PLAN_KONULARI[s][d].forEach(function(t){
+      var x={sinav:s,ders:d,konu:t},a=konuAnahtar(d,konuAd(x)),b=konuAnahtar(d,t),r=ham[a]||(adet[b]===1?ham[b]:null);
+      if(r){nitelikli[a]=r;eslesen.add(r.id);}
+    });});});
+    return {kayitlar:nitelikli,eslesen:eslesen};
   }
-  function planKonuDurum(x){
-    var kayit=(taslak.konular||[]).find(function(r){
-      return aramaMetni(r.ders||'')===aramaMetni(x.ders)&&
-        (aramaMetni(r.konu||'')===aramaMetni(x.konu)||aramaMetni(r.konu||'')===aramaMetni(x.sinav+' '+x.konu));
-    });
-    return kayit?({tamam:'Tamamlandı',calisiyor:'Çalışılıyor',bekliyor:'Çalışılacak'}[kayit.durum]||''):'';
+  function konuKaydi(h,x){return h.kayitlar[konuAnahtar(x.ders,konuAd(x))]||null;}
+  function konuIlerleme(h,s,d){
+    var toplam=0,biten=0,dersler=d?[d]:Object.keys(PLAN_KONULARI[s]);
+    dersler.forEach(function(d){PLAN_KONULARI[s][d].forEach(function(t){
+      toplam++;var r=konuKaydi(h,{sinav:s,ders:d,konu:t});if(r&&r.durum==='tamam')biten++;
+    });});
+    return {biten:biten,toplam:toplam,yuzde:toplam?Math.round(biten*1000/toplam)/10:0};
+  }
+  function konuIlerlemeHtml(p){
+    return '<span class="konu-ilerleme" title="'+p.biten+' / '+p.toplam+' konu tamamlandı" aria-label="'+p.biten+' / '+p.toplam+' konu tamamlandı, yüzde '+p.yuzde+'"><span class="konu-sutun" aria-hidden="true"><i style="height:'+p.yuzde+'%"></i></span><span>%'+p.yuzde.toLocaleString('tr-TR')+'</span></span>';
+  }
+  function konuSekmeHtml(h,secili,plan){
+    return Object.keys(PLAN_KONULARI).map(function(s){
+      return '<button type="button" '+(plan?'data-plan-sinav':'data-konu-sekme')+'="'+k(s)+'" aria-pressed="'+(s===secili)+'"><span>'+k(s.replace(' Sınıf',''))+'</span>'+konuIlerlemeHtml(konuIlerleme(h,s))+'</button>';
+    }).join('');
+  }
+  function planHavuz(){
+    return '<aside class="planHavuz" aria-label="Konu havuzu"><h3>Konu havuzu</h3><div class="planSinavlar" role="group" aria-label="Müfredat">'+konuSekmeHtml(konuKayitHaritasi(taslak.konular),planSinav,true)+'</div>'+
+      '<div class="planSecim"><label>Görev türü<select id="planTur">'+['Soru çözümü','Konu anlatımı','Tekrar','Video ders','Deneme'].map(function(x){return secenek(x,x);}).join('')+'</select></label>'+
+      '<label id="planSoruAlan">Soru hedefi<input id="planSoru" type="number" min="1" max="10000" step="1" placeholder="Örn. 40"></label></div>'+
+      '<label>Konularda ara<input type="search" id="planAra" placeholder="Örn. Paragraf, türev…"></label><p class="soluk" id="planBilgi" role="status" aria-live="polite">Konuyu boş saate sürükleyin veya seçip boş saate dokunun.</p><div id="planKonular" class="planKonular"></div></aside>';
   }
   function planKonulariCiz(){
-    var ara=aramaMetni(editor.querySelector('#planAra').value.trim());
+    var ara=aramaMetni(editor.querySelector('#planAra').value.trim()),harita=konuKayitHaritasi(taslak.konular);
     var h=Object.keys(PLAN_KONULARI[planSinav]).map(function(d){
       var list=PLAN_KONULARI[planSinav][d].filter(function(t){return !ara||aramaMetni(d+' '+t).includes(ara);});
       if(!list.length)return '';
       return '<details'+(ara?' open':'')+'><summary>'+k(d)+' <small>('+list.length+')</small></summary><div class="planKonuListe">'+list.map(function(t){
-        var x={sinav:planSinav,ders:d,konu:t},durum=planKonuDurum(x),secili=planSecim&&planSecim.sinav===x.sinav&&planSecim.ders===d&&planSecim.konu===t;
-        return '<button type="button" draggable="true" class="planKonu" data-plan-konu="'+k(JSON.stringify(x))+'" aria-pressed="'+!!secili+'"><span aria-hidden="true" class="planTut">⠿</span><span>'+k(t)+(durum?'<small class="planDurum">'+k(durum)+'</small>':'')+'</span><span aria-hidden="true">+</span></button>';
+        var x={sinav:planSinav,ders:d,konu:t},r=konuKaydi(harita,x),done=r&&r.durum==='tamam',secili=planSecim&&planSecim.sinav===x.sinav&&planSecim.ders===d&&planSecim.konu===t;
+        return '<button type="button" draggable="true" class="planKonu'+(done?' konu-bitti':'')+'" data-plan-konu="'+k(JSON.stringify(x))+'" aria-pressed="'+!!secili+'"><span aria-hidden="true" class="planTut">⠿</span><span class="konu-metni">'+k(t)+'</span><span aria-hidden="true">'+(done?'✓':'+')+'</span></button>';
       }).join('')+'</div></details>';
     }).join('');
     editor.querySelector('#planKonular').innerHTML=h||'<p class="soluk">Aramanıza uygun konu yok.</p>';
   }
   function planSec(x){
     planSecim=x;
-    editor.querySelector('#planSecili').textContent=x.sinav+' '+x.ders+' · '+x.konu;
-    editor.querySelectorAll('[data-plan-konu]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.planKonu===JSON.stringify(x)));});
-    planSaatleri();
-  }
-  function planSaatleri(){
-    var gun=editor.querySelector('#planGun'),saat=editor.querySelector('#planSaat');
-    if(!gun||!saat)return;
-    var once=saat.value,j=Number(gun.value);
-    var bos=Array.from(editor.querySelectorAll('textarea[data-i][data-j="'+j+'"]')).filter(function(el){return !el.disabled&&!el.value.trim();});
-    saat.innerHTML=bos.length?bos.map(function(el){return secenek(el.dataset.i,saatler[Number(el.dataset.i)],once);}).join(''):'<option value="">Boş saat yok</option>';
-    saat.disabled=!bos.length;
-    editor.querySelector('[data-plan-ekle]').disabled=!planSecim||!bos.length||yaziyor;
+    editor.querySelectorAll('[data-plan-konu]').forEach(function(b){b.setAttribute('aria-pressed',String(!!x&&b.dataset.planKonu===JSON.stringify(x)));});
+    if(x)editor.querySelector('#planBilgi').textContent=x.konu+' · boş saate dokunun veya sürükleyin.';
   }
   function planMetin(x){
     var tur=editor.querySelector('#planTur').value,soru=editor.querySelector('#planSoru');
@@ -2160,7 +2199,7 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
     try{
       var metin=planMetin(x);
       if(metin.length>el.maxLength)throw Error('Görev metni çok uzun; elle kısaltarak ekleyebilirsiniz.');
-      el.value=metin;el.nextElementSibling.hidden=false;kirli=true;planSay();planSaatleri();
+      el.value=metin;el.nextElementSibling.hidden=false;kirli=true;planSay();planSec(null);
       bilgi.textContent=GUNLER[Number(el.dataset.j)]+' '+saatler[Number(el.dataset.i)]+' saatine eklendi.';
       el.classList.add('planEklendi');setTimeout(function(){el.classList.remove('planEklendi');},900);
     }catch(err){bilgi.textContent=err.message;}
@@ -2186,14 +2225,13 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
   editor.addEventListener('dragend',function(){planSuruklenen=null;planSurukleTemizle();});
   editor.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches('.planHavuz input'))e.preventDefault();});
   editor.addEventListener('change',function(e){
-    if(e.target.id==='planGun')planSaatleri();
     if(e.target.id==='planTur')editor.querySelector('#planSoruAlan').hidden=e.target.value!=='Soru çözümü';
   });
   function planAc(v){
     taslak=v;kirli=false;planSecim=null;planSinav='TYT';planSuruklenen=null;
     editor.innerHTML='<form id="haftaForm" novalidate><div class="planBas"><div><h2>'+k(adBul(v))+' · Haftalık program</h2><p class="soluk">'+haftaAdi(v)+' · Konu seçin veya çizelgeye elle yazın. Gri okul saatleri de düzenlenebilir.</p></div><button type="button" class="dugme ikinci" data-vazgec>Kapat</button></div>'+
       '<div class="planCalisma">'+planHavuz()+'<div class="planGovde">'+cizelge(v,true)+'</div></div><div class="planSon"><div id="planHata" role="alert"></div><span id="planToplam"></span><button type="button" class="dugme ikinci" data-planpdf>PDF oluştur</button><button class="dugme" id="planKaydet">Haftayı kaydet</button></div></form>';
-    planKonulariCiz();planSaatleri();planSay();editor.showModal();editor.querySelector('.planGovde').scrollTop=0;
+    planKonulariCiz();planSay();editor.showModal();editor.querySelector('.planGovde').scrollTop=0;
   }
   function haftaVerisi(v,liste){
     var kalan=new Set(liste.map(function(p){return p.id;}));
@@ -2220,10 +2258,10 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
     editor.close();editor.innerHTML='';taslak=null;kirli=false;
   }
   editor.oncancel=function(e){e.preventDefault();kapat(false);};
-  editor.oninput=function(e){if(e.target.id==='planAra'){planKonulariCiz();return;}if(e.target.matches('textarea[data-i]')){e.target.nextElementSibling.hidden=!e.target.value.trim();kirli=true;planSay();planSaatleri();}};
+  editor.oninput=function(e){if(e.target.id==='planAra'){planKonulariCiz();return;}if(e.target.matches('textarea[data-i]')){e.target.nextElementSibling.hidden=!e.target.value.trim();kirli=true;planSay();}};
   editor.onclick=function(e){
     if(yaziyor)return;
-    var b=e.target.closest('button');if(!b)return;
+    var b=e.target.closest('button');if(!b){var alan=e.target.closest('textarea[data-i]');if(alan&&planSecim&&!alan.disabled&&!alan.value.trim())planKonuEkle(alan,planSecim);return;}
     var d=b.dataset;
     if('kutuSil' in d){
       var alan=b.previousElementSibling, hucre=b.closest('td');
@@ -2233,14 +2271,13 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
       hucre.classList.remove('bitti');
       hucre.classList.toggle('okul',+alan.dataset.i<10&&+alan.dataset.j<5);
       var tik=hucre.querySelector('small');if(tik)tik.remove();
-      kirli=true;planSay();planSaatleri();alan.focus();
+      kirli=true;planSay();alan.focus();
       editor.querySelector('#planBilgi').textContent='Ders kaldırıldı. Değişikliği uygulamak için haftayı kaydedin.';
       return;
     }
     if('vazgec' in d)return kapat(false);
-    if(d.planSinav){planSinav=d.planSinav;planSecim=null;editor.querySelector('#planAra').value='';editor.querySelector('#planSecili').textContent='Bir konu seçin';editor.querySelectorAll('[data-plan-sinav]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.planSinav===planSinav));});planKonulariCiz();planSaatleri();return;}
+    if(d.planSinav){planSinav=d.planSinav;planSecim=null;editor.querySelector('#planAra').value='';editor.querySelector('#planBilgi').textContent='Konuyu boş saate sürükleyin veya seçip boş saate dokunun.';editor.querySelectorAll('[data-plan-sinav]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.planSinav===planSinav));});planKonulariCiz();return;}
     if(d.planKonu){planSec(JSON.parse(d.planKonu));return;}
-    if('planEkle' in d){var i=editor.querySelector('#planSaat').value,j=editor.querySelector('#planGun').value;if(i!=='')planKonuEkle(editor.querySelector('textarea[data-i="'+i+'"][data-j="'+j+'"]'),planSecim);return;}
     if('planpdf' in d){
       try{pdfYap(taslak,satirlariAl(true));}catch(err){editor.querySelector('#planHata').textContent=err.message;}
     }
@@ -2268,7 +2305,7 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
     }finally{
       if(yaziyor){
         yaziyor=false;bekleyen=Math.max(0,bekleyen-1);buton.textContent='Haftayı kaydet';
-        editor.querySelectorAll('[data-gecici]').forEach(function(x){x.disabled=false;delete x.dataset.gecici;});planSaatleri();
+        editor.querySelectorAll('[data-gecici]').forEach(function(x){x.disabled=false;delete x.dataset.gecici;});
         if(D.ben && !D.ben.sifreDegismeli)ciz();
       }
     }
@@ -2282,6 +2319,12 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
   }
   document.addEventListener('visibilitychange',gunKontrol);
   setInterval(gunKontrol,60000);
+  // Öğretmenin konu işaretleri öğrencinin açık konu takibi ekranına da yansır.
+  function konuTakibiniYenile(){
+    if(!document.hidden&&!editor.open&&!bekleyen&&D.ben&&!D.ben.sifreDegismeli&&((D.ben.rol==='ogrenci'&&D.sayfa==='konular')||(D.ben.rol==='ogretmen'&&D.sayfa==='ogrenci')))yenile();
+  }
+  document.addEventListener('visibilitychange',konuTakibiniYenile);
+  setInterval(konuTakibiniYenile,30000);
   // A4 sayfalarını tarayıcıda oluştur. Öğrenci verileri dışarıya gönderilmez.
   function pdfYap(v, satirlar){
     var cv=document.createElement('canvas');cv.width=2105;cv.height=1488;
@@ -2451,10 +2494,21 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
   }
   function konuBolumu(v,ogretmen){
     if(!v.gelisimSurum)return '<p class="soluk">Konu takibi henüz etkin değil.</p>';
-    var d=v.konular||[],b=d.filter(function(x){return x.durum==='tamam';}).length;
-    return '<section class="kart gelisim-bolum" id="gelisim-konu"><h2>Ders ve konu takibi</h2><p class="soluk">'+b+' / '+d.length+' konu tamamlandı. Durumu öğretmenin belirler.</p>'+
-      (ogretmen?'<details data-ac="konu-yeni"><summary>Konu ekle</summary>'+konuFormu(v,null)+'</details>':'')+
-      liste(d,function(x){return '<div class="satir"><span class="genis"><strong>'+k(x.ders)+'</strong> · '+k(x.konu)+'</span><span class="rozet '+(x.durum==='tamam'?'':'g')+'">'+k(KONU_DURUM[x.durum])+'</span></div>'+(ogretmen?'<details data-ac="konu'+k(x.id)+'"><summary>Düzenle</summary>'+konuFormu(v,x)+islem('konuSil',{id:x.id},'Konuyu kaldır','ikinci','Konu takibinden kaldırmak istiyor musunuz?')+'</details>':'');},'Henüz takip edilecek konu eklenmedi.')+'</section>';
+    var duzenle=ogretmen&&ekipIzin('rapor'),harita=konuKayitHaritasi(v.konular),secili=konuSekmeleri[ogretmen?v.ogrenci.id:D.ben.id]||'TYT';
+    var ist=konuIlerleme(harita,secili),eskiler=(v.konular||[]).filter(function(r){return !harita.eslesen.has(r.id);});
+    return '<section class="kart gelisim-bolum" id="gelisim-konu"><h2>Ders ve konu takibi</h2>'+
+      '<div class="konu-sekmeler" role="group" aria-label="Müfredat seçimi">'+konuSekmeHtml(harita,secili,false)+'</div>'+
+      '<div class="satir"><strong class="genis">'+k(secili)+'</strong><span class="soluk">'+ist.biten+' / '+ist.toplam+' konu tamamlandı</span></div>'+
+      '<div class="konu-dersler">'+Object.keys(PLAN_KONULARI[secili]).map(function(d){
+        var p=konuIlerleme(harita,secili,d);
+        return '<details data-ac="mufredat-'+k(secili+'|'+d)+'"><summary><strong>'+k(d)+'</strong><small>'+p.biten+'/'+p.toplam+'</small>'+konuIlerlemeHtml(p)+'</summary><div class="konu-tik-listesi">'+PLAN_KONULARI[secili][d].map(function(t){
+          var x={sinav:secili,ders:d,konu:t},r=konuKaydi(harita,x),done=!!(r&&r.durum==='tamam'),ic='<span class="konu-tik-kutu" aria-hidden="true">'+(done?'✓':'')+'</span><span class="konu-metni">'+k(t)+'</span>';
+          return duzenle?'<button type="button" class="konu-tik-satir'+(done?' tamam':'')+'" data-konu-tik="'+k(JSON.stringify(x))+'" aria-pressed="'+done+'">'+ic+'</button>':'<div class="konu-tik-satir'+(done?' tamam':'')+'" aria-label="'+k(t+' · '+(done?'Tamamlandı':'Tamamlanmadı'))+'">'+ic+'</div>';
+        }).join('')+'</div></details>';
+      }).join('')+'</div>'+
+      ((eskiler.length||duzenle)?'<details class="konu-eskiler" data-ac="konu-eskiler"><summary>Özel ve önceki konular ('+eskiler.length+')</summary>'+
+        (duzenle?'<details data-ac="konu-yeni"><summary>Özel konu ekle</summary>'+konuFormu(v,null)+'</details>':'')+
+        liste(eskiler,function(x){return '<div class="satir"><span class="genis"><strong>'+k(x.ders)+'</strong> · '+k(x.konu)+'</span><span class="rozet '+(x.durum==='tamam'?'':'g')+'">'+k(KONU_DURUM[x.durum])+'</span></div>'+(duzenle?'<details data-ac="konu'+k(x.id)+'"><summary>Düzenle</summary>'+konuFormu(v,x)+islem('konuSil',{id:x.id},'Konuyu kaldır','ikinci','Konu takibinden kaldırmak istiyor musunuz?')+'</details>':'');},'Özel konu kaydı yok.')+'</details>':'')+'</section>';
   }
   function sablonBolumu(v){
     var sablonlar=v.sablonlar||[],oid=gizli('ogrenciId',v.ogrenci.id)+gizli('hafta',v.hafta);
@@ -2769,6 +2823,17 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
     else if ('kurulum' in d) kurulumYap();
     else if ('kurulumKapat' in d) kurulumKapat();
     else if ('kurulumKopyala' in d) kurulumKopyala();
+    else if (d.konuSekme) {
+      if(!eldeki()||!Object.prototype.hasOwnProperty.call(PLAN_KONULARI,d.konuSekme))return;
+      konuSekmeleri[D.ben.rol==='ogrenci'?D.ben.id:eldeki().ogrenci.id]=d.konuSekme;ciz();
+    } else if (d.konuTik) {
+      if(!D.ben||D.ben.rol!=='ogretmen'||!ekipIzin('rapor')||!eldeki())return;
+      if(bekleyen)return duyur('Konu kaydının tamamlanmasını bekleyin.');
+      var x=JSON.parse(d.konuTik),v=eldeki();
+      if(!PLAN_KONULARI[x.sinav]||!PLAN_KONULARI[x.sinav][x.ders]||!PLAN_KONULARI[x.sinav][x.ders].includes(x.konu))return;
+      var r=konuKaydi(konuKayitHaritasi(v.konular),x);
+      calistir('konuKaydet',{id:r?r.id:'',ogrenciId:v.ogrenci.id,ders:x.ders,konu:konuAd(x),durum:r&&r.durum==='tamam'?'bekliyor':'tamam'});
+    }
     else if (d.programMod) {D.programModu=d.programMod;ciz();}
     else if (d.programGun) {D.programGun=d.programGun;ciz();}
     else if ('gelisimPdf' in d) {if(D.ben&&D.ben.rol==='ogretmen'&&eldeki())gelisimRaporu(haftali(eldeki())).catch(function(e){duyur('Rapor oluşturulamadı.',true);});}
