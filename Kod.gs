@@ -22,6 +22,7 @@ var TABLOLAR = {
   DenemeSonuclari: ['id','ogrenciId','tarih','tur','ad','ders','toplam','dogru','yanlis','silindi','guncelleme'],
   KonuTakibi: ['id','ogrenciId','ders','konu','durum','silindi','guncelleme'],
   PlanSablonlari: ['id','ad','satirlar','silindi','olusturma'],
+  ProgramDonemleri: ['id','ogrenciId','bas','okulRengi','eski'],
   Program: ['id', 'ogrenciId', 'tarih', 'ders', 'sureDk', 'konu', 'aciklama', 'tamamZamani', 'olusturma']
 };
 
@@ -247,10 +248,11 @@ function oturumKullanicisi_(token) {
 
 /** Öğrencinin gördüğü her şey. Görüşme notları (Notlar) buraya bilerek hiç okunmaz. */
 function ogrenciPaneli_(ben, hafta) {
-  var aralik = programAraligi_(hafta);
   var simdi = simdi_().slice(0, 16);
   var ayrim = cizelgeAyir_(tablo_('Program').filter(function(p){return p.ogrenciId === ben.id;}));
+  var donemler=programDonemleri_(ben.id,ayrim.program), bas=programVarsayilan_(donemler,bugun_()), aralik=programAraligi_(hafta||bas);
   return {
+    programDonemleri:donemler, programVarsayilan:bas, programGrup:ben.grup,
     gelisimSurum: 1,
     denemeler: akademikKayitlar_('DenemeSonuclari', ben.id),
     konular: akademikKayitlar_('KonuTakibi', ben.id),
@@ -358,9 +360,10 @@ function ogretmenOzeti_() {
 }
 
 function ogrenciDetayi_(k, hafta) {
-  var aralik = programAraligi_(hafta);
   var ayrim = cizelgeAyir_(tablo_('Program').filter(function(p){return p.ogrenciId === k.id;}));
+  var donemler=programDonemleri_(k.id,ayrim.program), bas=programVarsayilan_(donemler,bugun_()), aralik=programAraligi_(hafta||bas);
   return {
+    programDonemleri:donemler, programVarsayilan:bas, programGrup:k.grup,
     gelisimSurum: 1,
     denemeler: akademikKayitlar_('DenemeSonuclari', k.id),
     konular: akademikKayitlar_('KonuTakibi', k.id),
@@ -503,11 +506,12 @@ function programEkle_(v) {
 
 function programKopyala_(v) {
   var k = ogrenci_(v.ogrenciId);
-  var bu = pazartesi_(tarih_(v.hafta, 'Hafta'));
+  var bu = tarih_(v.hafta, 'Hafta');
   var sonraki = gunEkle_(bu, 7);
   var kaynak = programHaftasi_(k.id, bu);
   if (!kaynak.length) throw hata_('Bu haftada kopyalanacak görev yok.');
   if (programHaftasi_(k.id, sonraki).length) throw hata_('Sonraki haftada zaten görev var. Üzerine kopyalanmadı.');
+  programDonemKaydet_(k.id,sonraki,cizelgeAyir_(tablo_('Program').filter(function(p){return p.ogrenciId===k.id;})).program,k.grup);
   ekleCok_('Program', kaynak.map(function (p) {
     return {
       id: Utilities.getUuid(), ogrenciId: k.id, tarih: gunEkle_(p.tarih, 7), ders: p.ders, sureDk: p.sureDk,
@@ -561,8 +565,31 @@ function toplam_(hedefId) {
 }
 
 /** Haftalar arasında beklemeden gezilsin diye istenen haftanın 4 hafta öncesi ve sonrası da gönderilir. */
+// Dönem tarihleri ve renk seçimi ayrı kaydedilir; mevcut ders satırlarının tarihleri değişmez.
+function programDonemleri_(id,program,mevcut){
+  var liste=(mevcut||tablo_('ProgramDonemleri').filter(function(p){return p.ogrenciId===id;})).map(function(p){return {bas:p.bas,okulRengi:p.okulRengi==='1',eski:p.eski==='1'};});
+  var bilinen=liste.slice(), baslar=Object.create(null);
+  liste.forEach(function(p){baslar[p.bas]=true;});
+  (program||[]).forEach(function(p){
+    if(bilinen.some(function(d){return p.tarih>=d.bas&&p.tarih<=gunEkle_(d.bas,6);}))return;
+    var bas=pazartesi_(p.tarih);if(!baslar[bas]){baslar[bas]=true;liste.push({bas:bas,okulRengi:true,eski:true});}
+  });
+  return liste.sort(function(a,b){return a.bas.localeCompare(b.bas);});
+}
+function programVarsayilan_(donemler,bugun){
+  var guncel=donemler.filter(function(d){return d.bas<=bugun&&gunEkle_(d.bas,6)>=bugun;}).sort(function(a,b){return Number(a.eski)-Number(b.eski)||b.bas.localeCompare(a.bas);});
+  if(guncel.length)return guncel[0].bas;
+  var gelecek=donemler.find(function(d){return !d.eski&&d.bas>bugun&&d.bas<=gunEkle_(bugun,7);});
+  return gelecek?gelecek.bas:pazartesi_(bugun);
+}
+function programDonemKaydet_(id,bas,program,grup){
+  var mevcut=tabloyuOku_('ProgramDonemleri').filter(function(p){return p.ogrenciId===id;}), donemler=programDonemleri_(id,program,mevcut);
+  if(!donemler.some(function(p){return p.bas===bas;}))donemler.push({bas:bas,okulRengi:grup==='teknobil',eski:false});
+  var yeni=donemler.filter(function(d){return !mevcut.some(function(p){return p.bas===d.bas;});}).map(function(d){return {id:Utilities.getUuid(),ogrenciId:id,bas:d.bas,okulRengi:d.okulRengi?'1':'0',eski:d.eski?'1':'0'};});
+  ekleCok_('ProgramDonemleri',yeni);
+}
 function programAraligi_(hafta) {
-  var p = pazartesi_(hafta || bugun_());
+  var p = tarih_(hafta || bugun_(),'Başlangıç tarihi');
   return { bas: gunEkle_(p, -28), bit: gunEkle_(p, 34) };
 }
 
@@ -935,7 +962,7 @@ function pazartesi_(d) {
 
 function haftaKaydet_(v) {
   var id = ogrenci_(v.ogrenciId).id, bas = tarih_(v.hafta, 'Hafta'), son = gunEkle_(bas, 6);
-  if (pazartesi_(bas) !== bas || !Array.isArray(v.satirlar) || !Array.isArray(v.onceki)) throw hata_('Hafta veya görev listesi geçersiz.');
+  if (!Array.isArray(v.satirlar) || !Array.isArray(v.onceki)) throw hata_('Hafta veya görev listesi geçersiz.');
   var tum = tabloyuOku_('Program');
   var eski = cizelgeAyir_(tum.filter(function(p){return p.ogrenciId === id;})).program.filter(function(p){return p.tarih >= bas && p.tarih <= son;});
   function imza(p){return [p.id,p.tarih,p.ders,Number(p.sureDk),p.konu,p.aciklama,p.tamamZamani];}
@@ -964,7 +991,8 @@ function haftaKaydet_(v) {
       throw hata_('Tamamlanmış görev değiştirilemez.');
     if(!g) sil.push(p); else degisen.push([p,g]);
   });
-  // Doğrulama bittikten sonra yeni haftanın tüm görevlerini tek blokta yaz.
+  // Önce dönem bilgisini sakla, sonra yalnız seçili tarihlerdeki görevleri yaz.
+  programDonemKaydet_(id,bas,cizelgeAyir_(tum.filter(function(p){return p.ogrenciId===id;})).program,ogrenci_(id).grup);
   ekleCok_('Program',yeni);
   degisen.forEach(function(c){Object.assign(c[0],c[1]);satirlariYaz_('Program',c[0]._satir,[c[0]]);});
   silCok_('Program',sil);
@@ -974,7 +1002,7 @@ function haftaKaydet_(v) {
 
 /* Akademik kayıtlar: mevcut sayfalara ve öğrenci yetkilerine dokunmadan eklenen tablolar. */
 function yeniTabloMu_(ad) {
-  return ['CalismaSonuclari','DenemeSonuclari','KonuTakibi','PlanSablonlari'].indexOf(ad)>=0;
+  return ['CalismaSonuclari','DenemeSonuclari','KonuTakibi','PlanSablonlari','ProgramDonemleri'].indexOf(ad)>=0;
 }
 function akademikKayitlar_(ad,id) {
   return tablo_(ad).filter(function(x){return x.ogrenciId===id && x.silindi!=='1';}).map(function(x){
@@ -1029,14 +1057,13 @@ function konuKaydet_(v) {
 function konuSil_(v) {var e=bul_('KonuTakibi',v.id);guncelle_('KonuTakibi',e,{silindi:'1'});}
 function sablonKaydet_(v) {
   var id=ogrenci_(v.ogrenciId).id,hafta=tarih_(v.hafta,'Hafta'),ad=metin_(v.ad,80,'Şablon adı');
-  if(pazartesi_(hafta)!==hafta)throw hata_('Geçersiz hafta.');
   var list=program_(id,hafta,gunEkle_(hafta,6)).map(function(p){return {gun:Math.round((Date.parse(p.tarih)-Date.parse(hafta))/86400000),ders:p.ders,konu:p.konu,sureDk:p.sureDk};});
   if(!list.length)throw hata_('Önce dolu bir haftalık program oluşturun.');
   ekle_('PlanSablonlari',{id:Utilities.getUuid(),ad:ad,satirlar:JSON.stringify(list),silindi:'',olusturma:simdi_()});
 }
 function sablonUygula_(v) {
   var id=ogrenci_(v.ogrenciId).id,hafta=tarih_(v.hafta,'Hafta'),s=bul_('PlanSablonlari',v.sablonId);
-  if(s.silindi==='1'||pazartesi_(hafta)!==hafta)throw hata_('Geçersiz şablon veya hafta.');
+  if(s.silindi==='1')throw hata_('Geçersiz şablon veya hafta.');
   var list=JSON.parse(s.satirlar),dolu=Object.create(null);
   tablo_('Program').filter(function(p){return p.ogrenciId===id;}).forEach(function(p){dolu[p.tarih+'|'+p.ders]=true;});
   var yeni=[];
@@ -1045,6 +1072,7 @@ function sablonUygula_(v) {
     if(!dolu[anahtar]){dolu[anahtar]=true;yeni.push({id:Utilities.getUuid(),ogrenciId:id,tarih:t,ders:p.ders,konu:p.konu,sureDk:p.sureDk,aciklama:'',tamamZamani:'',olusturma:simdi_()});}
   });
   if(!yeni.length)throw hata_('Bu haftada şablon için boş saat kalmadı.');
+  programDonemKaydet_(id,hafta,cizelgeAyir_(tablo_('Program').filter(function(p){return p.ogrenciId===id;})).program,ogrenci_(id).grup);
   ekleCok_('Program',yeni);
   return {adet:yeni.length};
 }
