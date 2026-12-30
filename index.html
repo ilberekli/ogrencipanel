@@ -459,7 +459,8 @@ button.konu-tik-satir{cursor:pointer}
 @media(max-width:650px){.konu-sekmeler{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.konu-sekmeler button{grid-column:span 3}.konu-sekmeler button:nth-child(n+3){grid-column:span 2;padding:9px 3px;font-size:.83rem}.konu-tik-satir{min-height:44px}}
 .planKonu[aria-pressed=true]{border-color:var(--ana);background:var(--ana-acik)}
 .planTut{color:var(--soluk);font-size:1rem}.planDurum{display:block;color:var(--soluk);font-size:.73rem}
-.planSecim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;flex-shrink:0}
+.planSecim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;flex-shrink:0;align-items:start}
+.planHedefAlan{display:grid;gap:4px;min-width:0}
 .planSecim strong{overflow-wrap:anywhere;font-size:.9rem}
 .planHedef{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .planSecim input,.planSecim select,.planHavuz input{padding:6px;font-size:14px;width:100%;min-width:0}
@@ -2179,7 +2180,7 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
   function planHavuz(){
     return '<aside class="planHavuz" aria-label="Konu havuzu"><h3>Konu havuzu</h3><div class="planSinavlar" role="group" aria-label="Müfredat">'+konuSekmeHtml(konuKayitHaritasi(taslak.konular),planSinav,true)+'</div>'+
       '<div class="planSecim"><label>Görev türü<select id="planTur">'+['Soru çözümü','Konu anlatımı','Tekrar','Video ders','Deneme'].map(function(x){return secenek(x,x);}).join('')+'</select></label>'+
-      '<label id="planSoruAlan">Soru hedefi<input id="planSoru" type="number" min="1" max="10000" step="1" placeholder="Örn. 40"></label></div>'+
+      '<div id="planSoruAlan" class="planHedefAlan"><label for="planHedefTur">Hedef türü<select id="planHedefTur"><option value="soru">Soru hedefi</option><option value="test">Test hedefi</option></select></label><input id="planSoru" type="number" min="1" max="10000" step="1" placeholder="Örn. 40" aria-label="Soru hedefi"></div></div>'+
       '<label>Konularda ara<input type="search" id="planAra" placeholder="Örn. Paragraf, türev…"></label><p class="soluk" id="planBilgi" role="status" aria-live="polite">Konuyu boş saate sürükleyin veya seçip boş saate dokunun.</p><div id="planKonular" class="planKonular"></div></aside>';
   }
   function planKonulariCiz(){
@@ -2200,9 +2201,9 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
     if(x)editor.querySelector('#planBilgi').textContent=x.konu+' · boş saate dokunun veya sürükleyin.';
   }
   function planMetin(x){
-    var tur=editor.querySelector('#planTur').value,soru=editor.querySelector('#planSoru');
-    if(tur==='Soru çözümü'&&(!soru.validity.valid))throw Error('Soru hedefi 1–10000 arasında tam sayı olmalı.');
-    return x.sinav+' '+x.ders+' — '+x.konu+' · '+tur+(tur==='Soru çözümü'&&soru.value?' ('+soru.value+' soru)':'');
+    var tur=editor.querySelector('#planTur').value,hedef=editor.querySelector('#planSoru'),birim=editor.querySelector('#planHedefTur').value==='test'?'test':'soru';
+    if(tur==='Soru çözümü'&&!hedef.validity.valid)throw Error((birim==='test'?'Test':'Soru')+' hedefi 1–10000 arasında tam sayı olmalı.');
+    return x.sinav+' '+x.ders+' — '+x.konu+' · '+tur+(tur==='Soru çözümü'&&hedef.value?' ('+hedef.value+' '+birim+')':'');
   }
   function planKonuEkle(el,x){
     if(yaziyor||!taslak||!el||!x)return;
@@ -2238,6 +2239,11 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
   editor.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches('.planHavuz input'))e.preventDefault();});
   editor.addEventListener('change',function(e){
     if(e.target.id==='planTur')editor.querySelector('#planSoruAlan').hidden=e.target.value!=='Soru çözümü';
+    if(e.target.id==='planHedefTur'){
+      var test=e.target.value==='test',alan=editor.querySelector('#planSoru');
+      alan.placeholder=test?'Örn. 3':'Örn. 40';
+      alan.setAttribute('aria-label',test?'Test hedefi':'Soru hedefi');
+    }
   });
   function planAc(v){
     taslak=v;kirli=false;planSecim=null;planSinav='TYT';planSuruklenen=null;
@@ -2262,8 +2268,8 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
   }
   function planSay(){
     var s=satirlariAl(false);
-    var soru=s.reduce(function(a,p){var m=String(p.konu||'').match(/\bSoru çözümü \((\d+) soru\)$/);return a+(m?Number(m[1]):0);},0);
-    editor.querySelector('#planToplam').textContent=s.length+' görev · '+(sure(s.reduce(function(a,p){return a+Number(p.sureDk);},0))||'0 dk')+(soru?' · '+soru+' planlanan soru':'');
+    var hedef=s.reduce(function(a,p){var m=String(p.konu||'').match(/\bSoru çözümü \((\d+) (soru|test)\)$/);if(m)a[m[2]]+=Number(m[1]);return a;},{soru:0,test:0});
+    editor.querySelector('#planToplam').textContent=s.length+' görev · '+(sure(s.reduce(function(a,p){return a+Number(p.sureDk);},0))||'0 dk')+(hedef.soru?' · '+hedef.soru+' planlanan soru':'')+(hedef.test?' · '+hedef.test+' planlanan test':'');
   }
   function kapat(force){
     if(!force && (yaziyor || (kirli&&!confirm('Kaydedilmemiş değişiklikler silinsin mi?'))))return;
