@@ -2491,7 +2491,21 @@ window.PANEL_SUNUCU = 'https://script.google.com/macros/s/AKfycbxB228atYWAR_nYWe
   function dersSec(v){return '<label>Ders<select name="ders" required>'+secenek('','Seçin',v)+DERS_ADLARI.map(function(x){return secenek(x,x,v);}).join('')+(v&&DERS_ADLARI.indexOf(v)<0?secenek(v,v,v):'')+'</select></label>';}
   function soruAlanlari(v){v=v||{};return '<div class="sonuc-sayilar">'+alan('toplam','Soru','type="number" min="1" max="10000" step="1" required',v.toplam)+alan('dogru','Doğru','type="number" min="0" max="10000" step="1" required',v.dogru)+alan('yanlis','Yanlış','type="number" min="0" max="10000" step="1" required',v.yanlis)+alan('bos','Boş','type="number" min="0" max="10000" step="1" required',v.toplam==null?'':v.toplam-v.dogru-v.yanlis)+'</div>';}
   function sonucOzet(r){return '<small class="sonuc-ozet">'+k(r.ders)+' · '+r.toplam+' soru · '+r.dogru+'D / '+r.yanlis+'Y / '+(r.toplam-r.dogru-r.yanlis)+'B</small>';}
+  // Planın görev türü soru/test sonucu gerektiriyor mu?
+  function sonucGerekliMi(p){
+    var metin=String(p.konu||'').normalize('NFC').toLocaleLowerCase('tr').trim();
+    var parcalar=metin.split(/\s*·\s*/);
+    var tur=parcalar[parcalar.length-1].trim();
+    // Konu havuzundan eklenen görevlerde son bölüm görev türüdür.
+    if(/^(?:tekrar|konu anlatımı|video ders)(?:\s|$|[(:-])/.test(tur))return false;
+    if(/^(?:soru çözümü|test çözümü|deneme)(?:\s|$|[(:-])/.test(tur))return true;
+    // Elle yazılmış eski programlarda sayısal hedef veya çözüm ifadesini tanı.
+    if(/(?:^|[^\p{L}\p{N}])(?:\d+\s*(?:soru|test)|(?:soru|test)(?:ları|leri|larını|lerini)?\s+çöz[\p{L}]*)(?=$|[^\p{L}\p{N}])/u.test(metin))return true;
+    if(/(?:^|[^\p{L}\p{N}])(?:tekrar|konu anlatımı|video(?:\s+ders)?|konu çalışması)(?=$|[^\p{L}\p{N}])/u.test(metin))return false;
+    return /(?:^|[^\p{L}\p{N}])(?:soru|test|deneme)(?=$|[^\p{L}\p{N}])/u.test(metin);
+  }
   function sonucFormu(p){
+    if(!sonucGerekliMi(p))return '';
     if(p.sonuc&&!D.sonucAcik.has(p.id))return '<button type="button" class="sonuc-kapali" data-sonuc-ac="'+k(p.id)+'" aria-label="Soru sonucunu düzenle">Sonuç ✓</button>';
     var r=p.sonuc||{};return '<form class="sonuc-form" data-form="sonucKaydet">'+gizli('id',p.id)+
       '<strong>Soru sonucu '+(p.sonuc?'✓':'(isteğe bağlı)')+'</strong>'+dersSec(r.ders||dersTahmin(p))+alan('konu','Konu','required maxlength="150"',r.konu||p.konu)+soruAlanlari(r)+
